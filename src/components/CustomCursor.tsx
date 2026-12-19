@@ -5,30 +5,19 @@ export default function CustomCursor() {
   const [isFinePointer, setIsFinePointer] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isClicked, setIsClicked] = useState(false);
+  const [ringBox, setRingBox] = useState({ width: 18, height: 18, radius: 999 });
 
   const hoveredElRef = useRef<HTMLElement | null>(null);
-  const hoveredRadiusRef = useRef<number>(999);
   const hoveredRectRef = useRef<DOMRect | null>(null);
 
-  // Crisp, responsive spring tuning for 60–144Hz displays
-  const ringSpringConfig = { stiffness: 750, damping: 46, mass: 0.25 };
-
-  // Raw pointer coords for zero-lag center dot
+  // Compositor-only transform springs (no per-frame width/height/borderRadius paint jank!)
+  const ringSpringConfig = { stiffness: 900, damping: 55, mass: 0.2 };
   const dotX = useMotionValue(-100);
   const dotY = useMotionValue(-100);
-
-  // Snappy magnetic ring coords & dimensions
   const ringTargetX = useMotionValue(-100);
   const ringTargetY = useMotionValue(-100);
-  const cursorWidth = useMotionValue(18);
-  const cursorHeight = useMotionValue(18);
-  const cursorRadius = useMotionValue(999);
-
   const ringX = useSpring(ringTargetX, ringSpringConfig);
   const ringY = useSpring(ringTargetY, ringSpringConfig);
-  const width = useSpring(cursorWidth, ringSpringConfig);
-  const height = useSpring(cursorHeight, ringSpringConfig);
-  const borderRadius = useSpring(cursorRadius, ringSpringConfig);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -45,9 +34,7 @@ export default function CustomCursor() {
       hoveredElRef.current = null;
       hoveredRectRef.current = null;
       setIsHovered(false);
-      cursorWidth.set(16);
-      cursorHeight.set(16);
-      cursorRadius.set(999);
+      setRingBox({ width: 18, height: 18, radius: 999 });
     };
 
     const onMouseOver = (e: MouseEvent) => {
@@ -60,15 +47,10 @@ export default function CustomCursor() {
         hoveredElRef.current = interactive;
         const rect = interactive.getBoundingClientRect();
         hoveredRectRef.current = rect;
-        // Cache border-radius once on hover entry instead of every mousemove
         const rawRadius = parseFloat(window.getComputedStyle(interactive).borderRadius);
-        hoveredRadiusRef.current = Number.isNaN(rawRadius) || rawRadius === 0 ? 6 : rawRadius + 6;
+        const radius = Number.isNaN(rawRadius) || rawRadius === 0 ? 6 : rawRadius + 6;
         setIsHovered(true);
-
-        const padding = 10;
-        cursorWidth.set(rect.width + padding);
-        cursorHeight.set(rect.height + padding);
-        cursorRadius.set(hoveredRadiusRef.current);
+        setRingBox({ width: Math.round(rect.width + 10), height: Math.round(rect.height + 10), radius });
       }
     };
 
@@ -83,7 +65,6 @@ export default function CustomCursor() {
     };
 
     const onMouseMove = (e: MouseEvent) => {
-      // Zero-latency dot tracking
       dotX.set(e.clientX);
       dotY.set(e.clientY);
 
@@ -94,6 +75,7 @@ export default function CustomCursor() {
         ringTargetY.set(e.clientY);
         return;
       }
+
       if (hovered) {
         const rect = hoveredRectRef.current || hovered.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
@@ -109,11 +91,8 @@ export default function CustomCursor() {
     const onMouseDown = () => setIsClicked(true);
     const onMouseUp = () => setIsClicked(false);
     const onClick = () => {
-      // Clear ring cleanly when a clicked button unmounts (e.g. closing mobile menu)
       window.setTimeout(() => {
-        if (hoveredElRef.current && !hoveredElRef.current.isConnected) {
-          resetHover();
-        }
+        if (hoveredElRef.current && !hoveredElRef.current.isConnected) resetHover();
       }, 240);
     };
 
@@ -136,20 +115,20 @@ export default function CustomCursor() {
       window.removeEventListener("scroll", resetHover, true);
       document.removeEventListener("mouseleave", resetHover);
     };
-  }, [isFinePointer, dotX, dotY, ringTargetX, ringTargetY, cursorWidth, cursorHeight, cursorRadius]);
+  }, [isFinePointer, dotX, dotY, ringTargetX, ringTargetY]);
 
   if (!isFinePointer) return null;
 
   return (
     <>
       <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9999] border will-change-transform"
+        className="fixed top-0 left-0 pointer-events-none z-[9999] border will-change-transform transition-[width,height,border-radius,border-color,background-color] duration-150 ease-out"
         style={{
           x: ringX,
           y: ringY,
-          width,
-          height,
-          borderRadius,
+          width: ringBox.width,
+          height: ringBox.height,
+          borderRadius: ringBox.radius,
           translateX: "-50%",
           translateY: "-50%",
           borderColor: isHovered ? "rgba(59, 130, 246, 0.45)" : "rgba(255, 255, 255, 0.22)",

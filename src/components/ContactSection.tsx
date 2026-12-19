@@ -34,10 +34,13 @@ export default function ContactSection({ currentLang }: ContactSectionProps) {
 
   return (
     <section id="contact" className="relative py-20 px-6 max-w-7xl mx-auto select-none overflow-hidden">
-      <div className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[700px] h-[350px] rounded-t-full bg-blue-500/5 blur-3xl pointer-events-none -z-10 animate-glow-pulse" />
+      <div
+        className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[780px] h-[380px] rounded-t-full pointer-events-none -z-10"
+        style={{ background: "radial-gradient(ellipse at bottom, rgba(59,130,246,0.12) 0%, transparent 70%)" }}
+      />
 
       <div className="max-w-5xl mx-auto w-full mt-4 space-y-10">
-        <div data-depth="0.5" className="space-y-3 text-center will-change-transform">
+        <div data-depth="0.5" className="space-y-3 text-center">
           <span className="text-[10px] font-mono tracking-widest text-blue-400 uppercase block">
             06 . {t.navContact}
           </span>
@@ -49,7 +52,7 @@ export default function ContactSection({ currentLang }: ContactSectionProps) {
           </p>
         </div>
 
-        <div data-depth="0.9" className="grid grid-cols-1 md:grid-cols-[1.25fr_1fr_0.9fr] gap-4 lg:gap-5 will-change-transform">
+        <div data-depth="0.9" className="grid grid-cols-1 md:grid-cols-[1.25fr_1fr_0.9fr] gap-4 lg:gap-5">
           {socials.map((social) => (
             <a
               key={social.name}

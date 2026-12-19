@@ -54,8 +54,12 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
   return (
     <section className="relative w-full h-screen flex flex-col justify-center items-center px-6 overflow-hidden select-none">
       
-      {/* Decorative cybernetic overlay circle backing */}
-      <div data-depth="-0.5" className="absolute w-[600px] h-[600px] rounded-full bg-blue-500/5 blur-[150px] pointer-events-none -z-10 animate-glow-pulse will-change-transform"></div>
+      {/* Decorative radial glow backing (zero GPU blur pass) */}
+      <div
+        data-depth="-0.5"
+        className="absolute w-[760px] h-[760px] rounded-full pointer-events-none -z-10 animate-glow-pulse"
+        style={{ background: "radial-gradient(circle, rgba(59,130,246,0.12) 0%, rgba(59,130,246,0.03) 40%, transparent 70%)" }}
+      ></div>
 
       {/* Cinematic Content Stack */}
       <div className="text-center max-w-4xl z-25 mt-10">
@@ -133,18 +137,18 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
           {/* Explore Button */}
           <button 
             onClick={() => handleScrollTo("about")}
-            className="group relative flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-white/5 backdrop-blur-xl text-[10px] uppercase tracking-[0.2em] font-mono text-white hover:bg-blue-500/20 hover:border-blue-500/40 cursor-pointer transition-all duration-300"
+            className="group relative flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-[#0d1017]/85 text-[10px] uppercase tracking-[0.2em] font-mono text-white hover:bg-blue-500/20 hover:border-blue-500/40 cursor-pointer transition-colors duration-150"
           >
-            <Smartphone className="w-3.5 h-3.5 text-blue-400 group-hover:scale-110 transition-transform duration-300" />
+            <Smartphone className="w-3.5 h-3.5 text-blue-400" />
             <span>{t.exploreBtn}</span>
           </button>
 
           {/* Projects Button */}
           <button 
             onClick={() => handleScrollTo("projects")}
-            className="group flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-white/5 backdrop-blur-xl text-[10px] uppercase tracking-[0.2em] font-mono text-neutral-300 hover:text-white hover:bg-white/10 cursor-pointer transition-all duration-300"
+            className="group flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-[#0d1017]/85 text-[10px] uppercase tracking-[0.2em] font-mono text-neutral-300 hover:text-white hover:bg-white/10 cursor-pointer transition-colors duration-150"
           >
-            <Briefcase className="w-3.5 h-3.5 text-neutral-400 group-hover:scale-110 transition-transform duration-300" />
+            <Briefcase className="w-3.5 h-3.5 text-neutral-400" />
             <span>{t.projectsBtn}</span>
           </button>
 
@@ -153,18 +157,18 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
             href="https://github.com/harshatula" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="group flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-white/5 backdrop-blur-xl text-[10px] uppercase tracking-[0.2em] font-mono text-neutral-300 hover:text-white hover:bg-white/10 cursor-pointer transition-all duration-300"
+            className="group flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-[#0d1017]/85 text-[10px] uppercase tracking-[0.2em] font-mono text-neutral-300 hover:text-white hover:bg-white/10 cursor-pointer transition-colors duration-150"
           >
-            <Github className="w-3.5 h-3.5 text-neutral-400 group-hover:scale-110 transition-transform duration-300" />
+            <Github className="w-3.5 h-3.5 text-neutral-400" />
             <span>{t.githubBtn}</span>
           </a>
 
           {/* Contact Button */}
           <button 
             onClick={() => handleScrollTo("contact")}
-            className="group flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-white/5 backdrop-blur-xl text-[10px] uppercase tracking-[0.2em] font-mono text-neutral-300 hover:text-white hover:bg-white/10 cursor-pointer transition-all duration-300"
+            className="group flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-[#0d1017]/85 text-[10px] uppercase tracking-[0.2em] font-mono text-neutral-300 hover:text-white hover:bg-white/10 cursor-pointer transition-colors duration-150"
           >
-            <Mail className="w-3.5 h-3.5 text-neutral-400 group-hover:scale-110 transition-transform duration-300" />
+            <Mail className="w-3.5 h-3.5 text-neutral-400" />
             <span>{t.contactBtn}</span>
           </button>
           </motion.div>

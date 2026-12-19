@@ -280,11 +280,11 @@ export default function ProjectShowcase({
     >
       {/* Dynamic subtle ambient glow matched to project accent */}
       <div
-        className="absolute right-0 top-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none -z-10 transition-all duration-1000"
+        className="absolute right-0 top-1/4 w-[480px] h-[480px] rounded-full pointer-events-none -z-10"
         style={{
-          backgroundColor: isAttendance
-            ? "rgba(16, 185, 129, 0.05)"
-            : "rgba(37, 99, 235, 0.05)"
+          background: isAttendance
+            ? "radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%)"
+            : "radial-gradient(circle, rgba(37,99,235,0.10) 0%, transparent 70%)"
         }}
       />
 
@@ -338,7 +338,7 @@ export default function ProjectShowcase({
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
       >
         {/* Left column */}
-        <div data-depth="0.35" className="lg:col-span-7 space-y-5 will-change-transform">
+        <div data-depth="0.35" className="lg:col-span-7 space-y-5">
           <div className="space-y-4">
             <motion.div variants={infoItemVariants} className="space-y-2 text-left">
               <div className="flex flex-wrap items-center gap-2.5">

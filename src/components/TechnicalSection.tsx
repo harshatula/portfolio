@@ -64,12 +64,13 @@ export default function TechnicalSection({ currentLang, activeCategory, setActiv
     <section id="skills" className="relative py-16 px-6 max-w-7xl mx-auto select-none overflow-hidden">
       <div
         data-depth="-0.4"
-        className="absolute right-0 top-1/3 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10 animate-glow-pulse will-change-transform"
+        className="absolute right-0 top-1/3 w-96 h-96 rounded-full pointer-events-none -z-10"
+        style={{ background: "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 70%)" }}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Left Side: Category Controllers */}
-        <div data-depth="0.4" className="lg:col-span-5 space-y-6 will-change-transform">
+        <div data-depth="0.4" className="lg:col-span-5 space-y-6">
           <div className="space-y-2 text-left">
             <span className="text-[11px] font-mono tracking-widest text-blue-400 uppercase">02 . {t.techSubtitle}</span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight">{t.techTitle}</h2>
@@ -127,9 +128,12 @@ export default function TechnicalSection({ currentLang, activeCategory, setActiv
         </div>
 
         {/* Right Side: Stack tags & lazy-loaded Radar Chart */}
-        <div data-depth="0.75" className="lg:col-span-7 flex flex-col justify-center min-h-[300px] will-change-transform">
-          <div className="bg-white/5 border border-white/10 p-6 sm:p-8 relative overflow-hidden backdrop-blur-md rounded-2xl">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
+        <div data-depth="0.75" className="lg:col-span-7 flex flex-col justify-center min-h-[300px]">
+          <div className="bg-[#0d1017]/80 border border-white/10 p-6 sm:p-8 relative overflow-hidden rounded-2xl">
+            <div
+              className="absolute top-0 right-0 w-40 h-40 rounded-full pointer-events-none"
+              style={{ background: "radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%)" }}
+            />
 
             <h3 className="font-display font-medium text-xs tracking-widest text-[#E0E0E0] uppercase mb-6 border-b border-white/10 pb-4 flex items-center gap-3">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />

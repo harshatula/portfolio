@@ -36,7 +36,10 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
     <section id="about" className="relative py-24 px-6 max-w-7xl mx-auto select-none">
       
       {/* Absolute glow balls for visual rhythm */}
-      <div className="absolute -left-40 top-1/4 w-96 h-96 rounded-full bg-blue-600/5 blur-3xl pointer-events-none -z-10"></div>
+      <div
+        className="absolute -left-40 top-1/4 w-[480px] h-[480px] rounded-full pointer-events-none -z-10"
+        style={{ background: "radial-gradient(circle, rgba(37,99,235,0.09) 0%, transparent 70%)" }}
+      ></div>
       
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         
@@ -51,7 +54,7 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
             </h2>
           </div>
           
-          <div data-depth="0.7" className="glass-panel rounded-2xl p-6 relative overflow-hidden glow-card will-change-transform">
+          <div data-depth="0.7" className="glass-panel rounded-2xl p-6 relative overflow-hidden glow-card">
             <div className="space-y-5">
               <div className="border-b border-white/[0.06] pb-4">
                 <span className="text-[10px] uppercase font-mono text-neutral-400 block mb-1">
@@ -81,18 +84,21 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
         </div>
 
         {/* Right column: Story Narrative & Philosophical Cards */}
-        <div data-depth="0.3" className="lg:col-span-7 space-y-12 will-change-transform">
+        <div data-depth="0.3" className="lg:col-span-7 space-y-12">
           
           {/* Paragraph Bio */}
-          <div className="space-y-6 bg-white/5 border-l border-white/10 p-6 backdrop-blur-md text-left">
+          <div className="space-y-6 bg-[#0d1017]/80 border-l border-white/10 p-6 text-left">
             <p className="text-[13px] sm:text-[14px] text-white/90 leading-relaxed font-serif italic">
               "{t.narrativeText}"
             </p>
           </div>
 
           {/* Philosophy Core Block */}
-          <div className="bg-white/5 border border-white/10 p-8 relative overflow-hidden backdrop-blur-md">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none"></div>
+          <div className="bg-[#0d1017]/80 border border-white/10 p-8 relative overflow-hidden">
+            <div
+              className="absolute top-0 right-0 w-40 h-40 rounded-full pointer-events-none"
+              style={{ background: "radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%)" }}
+            ></div>
             <div className="flex gap-4 items-start">
               <div className="p-2.5 bg-white/5 border border-white/10 text-blue-400 shrink-0">
                 <Sparkles className="w-4 h-4" />
@@ -113,9 +119,9 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
             {highlights.map((item, idx) => (
               <div 
                 key={idx} 
-                className="bg-white/5 border border-white/10 p-6 space-y-4 relative group hover:border-blue-500/20 transition-all duration-300"
+                className="bg-[#0d1017]/75 border border-white/10 p-6 space-y-4 relative group hover:border-blue-500/20 transition-colors duration-150"
               >
-                <div className="p-2 w-fit bg-white/5 border border-white/10 text-neutral-400 group-hover:text-blue-400 group-hover:bg-blue-500/5 group-hover:border-blue-500/30 transition-all duration-300">
+                <div className="p-2 w-fit bg-white/5 border border-white/10 text-neutral-400 group-hover:text-blue-400 group-hover:border-blue-500/30 transition-colors duration-150">
                   <item.icon className="w-3.5 h-3.5" />
                 </div>
                 <div>

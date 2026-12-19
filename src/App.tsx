@@ -32,18 +32,13 @@ function HelicalSection({ children, id, index, registerRefs }: HelicalSectionPro
       ref={outerRef}
       id={id}
       className="w-full h-screen min-h-screen overflow-hidden flex items-center justify-center snap-start relative pt-16 pb-14"
-      style={{
-        transformStyle: "preserve-3d",
-      }}
+      style={{ contain: "layout style" }}
     >
       <div
         ref={innerRef}
         id={`scroll-inner-${id}`}
-        className="w-full max-h-full overflow-y-auto thin-scrollbar flex flex-col items-center justify-start transform-gpu select-text py-2 sm:py-3 px-4 sm:px-6 xl:pl-32 xl:pr-10 pb-4"
-        style={{
-          transformStyle: "preserve-3d",
-          willChange: "transform, opacity",
-        }}
+        className="w-full max-h-full overflow-y-auto thin-scrollbar flex flex-col items-center justify-start select-text py-2 sm:py-3 px-4 sm:px-6 xl:pl-32 xl:pr-10 pb-4"
+        style={{ willChange: "transform, opacity" }}
       >
         {children}
       </div>
@@ -61,13 +56,13 @@ function HelicalSection({ children, id, index, registerRefs }: HelicalSectionPro
               }
             }
 
-            const container = document.querySelector(".scroll-container");
+            const container = document.querySelector(".scroll-container") as HTMLDivElement | null;
             if (container) {
               const liveVh = container.clientHeight || window.innerHeight || 800;
               container.scrollTo({ top: (index + 1) * liveVh, behavior: "smooth" });
             }
           }}
-          className="absolute bottom-2 sm:bottom-2.5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-0.5 text-[8.5px] font-mono tracking-widest text-[#999999]/80 hover:text-blue-400 cursor-pointer group transition-colors duration-200 z-[120] pointer-events-auto select-none focus-visible:outline-2 focus-visible:outline-blue-500 rounded"
+          className="absolute bottom-2 sm:bottom-2.5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-0.5 text-[8.5px] font-mono tracking-widest text-[#999999]/80 hover:text-blue-400 cursor-pointer group transition-colors duration-150 z-[120] pointer-events-auto select-none focus-visible:outline-2 focus-visible:outline-blue-500 rounded"
         >
           <span className="opacity-60 group-hover:opacity-100 transition-opacity">SCROLL DOWN</span>
           <svg className="w-3.5 h-3.5 animate-bounce text-blue-500/80 group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,12 +80,12 @@ export default function App() {
   const [activeProjectIndex, setActiveProjectIndex] = useState<number>(0);
   const [activeSection, setActiveSection] = useState<string>("");
   const [activeStepIndex, setActiveStepIndex] = useState(0);
-  const [snapCount, setSnapCount] = useState(0);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const targetScrollYRef = useRef(0);
-  const currentScrollYRef = useRef(0);
+  const scrollYRef = useRef(0);
   const scrollVelocityRef = useRef(0);
+  const lastScrollPosRef = useRef(0);
+  const lastScrollTimeRef = useRef(performance.now());
   const activeStepRef = useRef(0);
   const vhRef = useRef(800);
 
@@ -108,12 +103,11 @@ export default function App() {
       sectionOuterRefs.current[index] = outer;
       sectionInnerRefs.current[index] = inner;
       if (inner) {
-        const nodes = Array.from(inner.querySelectorAll<HTMLElement>("[data-depth]")).map((el) => ({
+        depthNodesRefs.current[index] = Array.from(inner.querySelectorAll<HTMLElement>("[data-depth]")).map((el) => ({
           el,
           depth: parseFloat(el.dataset.depth || "0"),
           tilt: el.dataset.tilt === "true",
         }));
-        depthNodesRefs.current[index] = nodes;
       } else {
         depthNodesRefs.current[index] = [];
       }
@@ -121,7 +115,7 @@ export default function App() {
     []
   );
 
-  // Apply cylindrical 3D depth-mapped turns & layered parallax directly on DOM nodes
+  // Apply 1:1 cylindrical 3D depth-mapped turns directly from live scrollTop (zero double-easing lag)
   const applySectionTransforms = React.useCallback((scrollPos: number) => {
     const vh = vhRef.current || 800;
     const activeIdx = Math.round(scrollPos / vh);
@@ -137,11 +131,14 @@ export default function App() {
       const progress = (scrollPos - i * vh) / vh;
       const absProgress = Math.abs(progress);
 
-      if (absProgress > 1.12) {
+      if (absProgress > 1.08) {
         if (inner.style.opacity !== "0") inner.style.opacity = "0";
+        if (inner.style.visibility !== "hidden") inner.style.visibility = "hidden";
         if (outer.style.pointerEvents !== "none") outer.style.pointerEvents = "none";
         continue;
       }
+
+      if (inner.style.visibility !== "visible") inner.style.visibility = "visible";
 
       if (reduce) {
         const opacity = Math.max(0, 1 - absProgress * 1.1);
@@ -152,22 +149,20 @@ export default function App() {
       }
 
       const isIdleAtCenter =
-        absProgress < 0.0015 && Math.abs(cam.x) < 0.004 && Math.abs(cam.y) < 0.004;
+        absProgress < 0.0015 && Math.abs(cam.x) < 0.003 && Math.abs(cam.y) < 0.003;
 
       if (isIdleAtCenter) {
-        // Snap to identity when settled so text renders at native pixel sharpness
         inner.style.transform = "none";
         inner.style.opacity = "1";
       } else {
-        // True cylindrical arc turn (cosine Z falloff + sine lateral swing + tangent facing angle)
-        const arcAngle = progress * 0.74;
-        const cylX = Math.sin(arcAngle) * cylinderRadius * -0.2;
-        const cylZ = -(1 - Math.cos(arcAngle)) * cylinderRadius * 0.72;
-        const cylY = progress * -96;
-        const rotY = -arcAngle * (180 / Math.PI) * 0.65 + (absProgress < 0.45 ? cam.x * 1.4 : 0);
-        const rotX = -progress * 4.5 + (absProgress < 0.45 ? -cam.y * 1.1 : 0);
-        const scale = 1 - Math.min(0.16, absProgress * 0.16);
-        const opacity = Math.max(0, 1 - Math.pow(absProgress, 1.32) * 1.05);
+        const arcAngle = progress * 0.68;
+        const cylX = Math.sin(arcAngle) * cylinderRadius * -0.18;
+        const cylZ = -(1 - Math.cos(arcAngle)) * cylinderRadius * 0.66;
+        const cylY = progress * -84;
+        const rotY = -arcAngle * (180 / Math.PI) * 0.58 + (absProgress < 0.45 ? cam.x * 1.25 : 0);
+        const rotX = -progress * 3.8 + (absProgress < 0.45 ? -cam.y * 0.95 : 0);
+        const scale = 1 - Math.min(0.14, absProgress * 0.14);
+        const opacity = Math.max(0, 1 - Math.pow(absProgress, 1.35) * 1.05);
 
         inner.style.transform = `perspective(1600px) translate3d(${cylX.toFixed(1)}px, ${cylY.toFixed(1)}px, ${cylZ.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         inner.style.opacity = opacity.toFixed(3);
@@ -175,7 +170,7 @@ export default function App() {
 
       outer.style.pointerEvents = activeIdx === i || absProgress < 0.7 ? "auto" : "none";
 
-      // Update cached per-layer depth-map offsets (foreground/midground/background parallax)
+      // Update depth-mapped layers only for the visible/transitioning sections
       const nodes = depthNodesRefs.current[i];
       if (nodes && nodes.length) {
         for (let n = 0; n < nodes.length; n++) {
@@ -184,12 +179,12 @@ export default function App() {
             el.style.transform = "none";
             continue;
           }
-          const px = (-cam.x * 14 - progress * 54) * depth;
-          const py = (-cam.y * 9 - progress * 16) * depth;
-          const pz = depth * 18 * (1 - Math.min(1, absProgress));
+          const px = (-cam.x * 12 - progress * 46) * depth;
+          const py = (-cam.y * 8 - progress * 14) * depth;
+          const pz = depth * 14 * (1 - Math.min(1, absProgress));
           if (tilt) {
-            const tiltY = cam.x * 5.2 - progress * 9;
-            const tiltX = -cam.y * 4.0;
+            const tiltY = cam.x * 4.8 - progress * 8;
+            const tiltX = -cam.y * 3.6;
             el.style.transform = `perspective(1200px) translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, ${pz.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`;
           } else {
             el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, ${pz.toFixed(1)}px)`;
@@ -199,13 +194,22 @@ export default function App() {
     }
   }, []);
 
-  // Track reduced motion preference and viewport pointer parallax targets
+  useEffect(() => {
+    const updateVh = () => {
+      vhRef.current = scrollContainerRef.current?.clientHeight || window.innerHeight || 800;
+      applySectionTransforms(scrollYRef.current);
+    };
+    updateVh();
+    window.addEventListener("resize", updateVh, { passive: true });
+    return () => window.removeEventListener("resize", updateVh);
+  }, [applySectionTransforms]);
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     reducedMotionRef.current = mq.matches;
     const onMq = (e: MediaQueryListEvent) => {
       reducedMotionRef.current = e.matches;
-      applySectionTransforms(currentScrollYRef.current);
+      applySectionTransforms(scrollYRef.current);
     };
     mq.addEventListener("change", onMq);
 
@@ -229,58 +233,6 @@ export default function App() {
       document.removeEventListener("mouseleave", onPointerLeave);
     };
   }, [applySectionTransforms]);
-
-  // Keep viewport height cached on resize
-  useEffect(() => {
-    const updateVh = () => {
-      vhRef.current = scrollContainerRef.current?.clientHeight || window.innerHeight || 800;
-      applySectionTransforms(currentScrollYRef.current);
-    };
-    updateVh();
-    window.addEventListener("resize", updateVh, { passive: true });
-    return () => window.removeEventListener("resize", updateVh);
-  }, [applySectionTransforms]);
-
-  // Snap stop detection
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
-    let isScrollingActive = false;
-
-    const checkAndTriggerSnap = () => {
-      if (!isScrollingActive) return;
-      isScrollingActive = false;
-      const vh = vhRef.current || 800;
-      const scrollPos = container.scrollTop;
-      const stepIndex = Math.round(scrollPos / vh);
-      if (Math.abs(scrollPos - stepIndex * vh) < 15) {
-        setSnapCount((prev) => prev + 1);
-      }
-    };
-
-    const handleScrollEvent = () => {
-      isScrollingActive = true;
-      if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(checkAndTriggerSnap, 110);
-    };
-
-    const handleScrollEnd = () => {
-      isScrollingActive = true;
-      if (timeoutId) clearTimeout(timeoutId);
-      checkAndTriggerSnap();
-    };
-
-    container.addEventListener("scroll", handleScrollEvent, { passive: true });
-    container.addEventListener("scrollend", handleScrollEnd, { passive: true });
-
-    return () => {
-      container.removeEventListener("scroll", handleScrollEvent);
-      container.removeEventListener("scrollend", handleScrollEnd);
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, []);
 
   // Keyboard section navigation (ArrowDown/ArrowUp/PageDown/PageUp)
   useEffect(() => {
@@ -310,68 +262,58 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Single frame-rate-independent interpolation loop driving DOM transforms directly (works smoothly at 60/120/144Hz)
+  // Lightweight pointer-orbit rAF loop (scroll transforms already fire 1:1 on native scroll event)
   useEffect(() => {
     let animId = 0;
     let lastTime = performance.now();
 
     const tick = (now: number) => {
       animId = requestAnimationFrame(tick);
+      if (document.hidden) {
+        lastTime = now;
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      const target = targetScrollYRef.current;
-      const current = currentScrollYRef.current;
-      const diff = target - current;
+      // Decay scroll velocity smoothly
+      scrollVelocityRef.current *= Math.exp(-8 * dt);
 
-      // Smooth damped pointer camera orbit (synchronized with CanvasScene)
       const cam = cameraRef.current;
       const pTarget = pointerTargetRef.current;
-      const camLerp = 1 - Math.exp(-8 * dt);
+      const camLerp = 1 - Math.exp(-12 * dt);
       const dCamX = pTarget.x - cam.x;
       const dCamY = pTarget.y - cam.y;
-      let dirty = false;
 
       if (Math.abs(dCamX) > 0.001 || Math.abs(dCamY) > 0.001) {
         cam.x += dCamX * camLerp;
         cam.y += dCamY * camLerp;
         cam.yaw = cam.x * 0.08;
         cam.pitch = cam.y * 0.05;
-        dirty = true;
+        applySectionTransforms(scrollYRef.current);
       } else if (cam.x !== pTarget.x || cam.y !== pTarget.y) {
         cam.x = pTarget.x;
         cam.y = pTarget.y;
-        dirty = true;
-      }
-
-      if (Math.abs(diff) > 0.1) {
-        // Snappy exponential damping (~16s^-1): responsive without floaty lag
-        const factor = 1 - Math.exp(-16 * dt);
-        const next = current + diff * factor;
-        scrollVelocityRef.current = Math.abs(next - current) / dt;
-        currentScrollYRef.current = next;
-        dirty = true;
-      } else {
-        scrollVelocityRef.current = 0;
-        if (current !== target) {
-          currentScrollYRef.current = target;
-          dirty = true;
-        }
-      }
-
-      if (dirty) {
-        applySectionTransforms(currentScrollYRef.current);
+        applySectionTransforms(scrollYRef.current);
       }
     };
 
-    applySectionTransforms(currentScrollYRef.current);
+    applySectionTransforms(scrollYRef.current);
     animId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animId);
   }, [applySectionTransforms]);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const now = performance.now();
     const scrollPosition = e.currentTarget.scrollTop;
-    targetScrollYRef.current = scrollPosition;
+    const dt = Math.max(0.004, (now - lastScrollTimeRef.current) / 1000);
+    scrollVelocityRef.current = Math.abs(scrollPosition - lastScrollPosRef.current) / dt;
+    lastScrollPosRef.current = scrollPosition;
+    lastScrollTimeRef.current = now;
+    scrollYRef.current = scrollPosition;
+
+    // Immediate 1:1 transform update — locked directly to wheel/trackpad/120Hz compositor
+    applySectionTransforms(scrollPosition);
 
     const vh = vhRef.current || 800;
     const currentStep = Math.round(scrollPosition / vh);
@@ -404,22 +346,27 @@ export default function App() {
     <div className="relative w-screen h-screen overflow-hidden bg-[#040404] text-[#E0E0E0] selection:bg-blue-500/20 selection:text-blue-300">
       <CustomCursor />
 
-      {/* Background Lighting & Atmosphere */}
-      <div className="absolute inset-x-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[40%] rounded-full bg-blue-900/10 blur-[120px]" />
-        <div className="absolute bottom-[20%] right-[-10%] w-[60%] h-[50%] rounded-full bg-blue-500/5 blur-[120px]" />
+      {/* Background atmosphere using zero-cost radial gradients (no full-screen blur filters) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div
+          className="absolute top-[-15%] left-[-12%] w-[60%] h-[55%] rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(30,58,138,0.16) 0%, transparent 65%)" }}
+        />
+        <div
+          className="absolute bottom-[10%] right-[-12%] w-[65%] h-[60%] rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 65%)" }}
+        />
         <div className="absolute left-1/2 top-0 w-px h-full bg-gradient-to-b from-transparent via-blue-500/15 to-transparent" />
       </div>
 
-      {/* Fixed 3D Projection & Wave canvas backdrop (reads scroll refs directly, never restarts on scroll) */}
+      {/* Fixed 3D Projection & Wave canvas backdrop */}
       <div className="fixed inset-0 w-full h-full z-0 pointer-events-none">
         <CanvasScene
           activeStepIndex={activeStepIndex}
-          scrollYRef={currentScrollYRef}
+          scrollYRef={scrollYRef}
           scrollVelocityRef={scrollVelocityRef}
           scrollContainerRef={scrollContainerRef}
           cameraRef={cameraRef}
-          snapCount={snapCount}
         />
       </div>
 
@@ -447,10 +394,10 @@ export default function App() {
                   container.scrollTo({ top: step.index * vh, behavior: "smooth" });
                 }
               }}
-              className="group relative w-full h-11 flex items-center justify-center cursor-pointer"
+              className="group relative w-full h-11 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-500 rounded"
             >
               <div
-                className={`py-1.5 px-2.5 border text-[9px] text-center shadow-lg shadow-black/60 transition-colors duration-200 select-none rounded whitespace-nowrap ${
+                className={`py-1.5 px-2.5 border text-[9px] text-center shadow-lg shadow-black/60 transition-colors duration-150 select-none rounded whitespace-nowrap ${
                   currentLang === "te" ? "font-sans tracking-normal" : "font-mono uppercase tracking-wider"
                 } ${
                   isActive
@@ -465,15 +412,11 @@ export default function App() {
         })}
       </div>
 
-      {/* Master snap scrolling container (no CSS scroll-smooth fighting trackpad/wheel) */}
+      {/* Master snap scrolling container (no preserve-3d flattening trap) */}
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
         className="scroll-container w-full h-full overflow-y-auto snap-y snap-mandatory relative z-10 select-none pb-0"
-        style={{
-          perspective: "1600px",
-          transformStyle: "preserve-3d",
-        }}
       >
         <HelicalSection id="landing" index={0} registerRefs={registerRefs}>
           <LandingSection currentLang={currentLang} />

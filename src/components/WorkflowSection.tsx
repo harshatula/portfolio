@@ -40,11 +40,12 @@ export default function WorkflowSection({ currentLang }: WorkflowSectionProps) {
     <section id="workflow" className="relative py-8 sm:py-10 px-6 max-w-7xl mx-auto select-none overflow-hidden">
       <div
         data-depth="-0.4"
-        className="absolute left-10 top-1/4 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10 animate-glow-pulse will-change-transform"
+        className="absolute left-10 top-1/4 w-96 h-96 rounded-full pointer-events-none -z-10"
+        style={{ background: "radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%)" }}
       />
 
       {/* Chapter header */}
-      <div data-depth="0.45" className="space-y-1.5 mb-6 text-center max-w-2xl mx-auto will-change-transform">
+      <div data-depth="0.45" className="space-y-1.5 mb-6 text-center max-w-2xl mx-auto">
         <span className="text-[10px] font-mono tracking-widest text-blue-400 uppercase">
           05 . {t.navWorkflow}
         </span>
@@ -58,7 +59,7 @@ export default function WorkflowSection({ currentLang }: WorkflowSectionProps) {
 
       {/* Grid: Interactive Timeline on left, expansion card on right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <div data-depth="0.35" className="lg:col-span-6 relative will-change-transform">
+        <div data-depth="0.35" className="lg:col-span-6 relative">
           <div className="absolute left-6 top-5 bottom-5 w-[2px] bg-white/[0.04]">
             <div
               className="absolute top-0 w-full bg-blue-500 transition-[height] duration-300"
@@ -109,9 +110,12 @@ export default function WorkflowSection({ currentLang }: WorkflowSectionProps) {
           </div>
         </div>
 
-        <div data-depth="0.75" className="lg:col-span-6 lg:sticky lg:top-24 will-change-transform">
-          <div className="bg-white/5 border border-white/10 p-5 relative overflow-hidden backdrop-blur-md min-h-[220px] flex flex-col justify-between rounded-xl">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
+        <div data-depth="0.75" className="lg:col-span-6 lg:sticky lg:top-24">
+          <div className="bg-[#0d1017]/80 border border-white/10 p-5 relative overflow-hidden min-h-[220px] flex flex-col justify-between rounded-xl">
+            <div
+              className="absolute top-0 right-0 w-40 h-40 rounded-full pointer-events-none"
+              style={{ background: "radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%)" }}
+            />
 
             <AnimatePresence mode="wait">
               <motion.div

@@ -30,11 +30,12 @@ export default function InterestsSection({ currentLang }: InterestsSectionProps)
       {/* Ambient backdrop */}
       <div
         data-depth="-0.4"
-        className="absolute left-1/3 top-1/2 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10 animate-glow-pulse will-change-transform"
+        className="absolute left-1/3 top-1/2 w-[460px] h-[460px] rounded-full pointer-events-none -z-10"
+        style={{ background: "radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%)" }}
       />
 
       {/* Chapter Headers */}
-      <div data-depth="0.45" className="space-y-3 mb-12 text-center max-w-3xl mx-auto will-change-transform">
+      <div data-depth="0.45" className="space-y-3 mb-12 text-center max-w-3xl mx-auto">
         <span className="text-[11px] font-mono tracking-widest text-blue-400 uppercase">
           03 . {t.navInterests}
         </span>
@@ -47,7 +48,7 @@ export default function InterestsSection({ currentLang }: InterestsSectionProps)
       </div>
 
       {/* Grid */}
-      <div data-depth="0.7" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 will-change-transform">
+      <div data-depth="0.7" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {CREATIVE_INTERESTS.map((interest, idx) => {
           const IconComp = INTEREST_ICONS[interest.icon] ?? HelpCircle;
 

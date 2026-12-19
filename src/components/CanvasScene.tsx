@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from "react";
-import { gsap } from "gsap";
 
 interface CanvasSceneProps {
   activeStepIndex: number;
@@ -7,7 +6,6 @@ interface CanvasSceneProps {
   scrollVelocityRef: React.MutableRefObject<number>;
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   cameraRef: React.MutableRefObject<{ x: number; y: number; yaw: number; pitch: number }>;
-  snapCount?: number;
 }
 
 class BackgroundStar {
@@ -15,24 +13,14 @@ class BackgroundStar {
   baseY: number;
   z: number;
   size: number;
-  color: string;
+  isBlue: boolean;
 
   constructor() {
     this.x = (Math.random() - 0.5) * 800;
     this.baseY = (Math.random() - 0.5) * 1200;
     this.z = Math.random() * 800 - 400;
-    this.size = Math.random() * 1.5 + 0.5;
-    this.color = Math.random() > 0.8 ? "rgba(0, 102, 255, 0.4)" : "rgba(255, 255, 255, 0.3)";
-  }
-
-  update(scrollAngle: number, globalYOffset: number) {
-    const cosAngle = Math.cos(scrollAngle * 0.3);
-    const sinAngle = Math.sin(scrollAngle * 0.3);
-    return {
-      rx: this.x * cosAngle - this.z * sinAngle,
-      rz: this.x * sinAngle + this.z * cosAngle,
-      ry: this.baseY + globalYOffset * 0.4,
-    };
+    this.size = Math.random() * 1.4 + 0.7;
+    this.isBlue = Math.random() > 0.78;
   }
 }
 
@@ -43,19 +31,16 @@ class SplashParticle {
   vy: number;
   alpha: number;
   size: number;
-  color: string;
+  isBlue: boolean;
 
   constructor(x: number, y: number, intensity: number) {
     this.x = x;
     this.y = y;
-    this.vy = -Math.random() * intensity * 140 - 90;
-    this.vx = (Math.random() - 0.5) * intensity * 90;
-    this.alpha = 0.85;
-    this.size = Math.random() * 2.2 + 0.9;
-    this.color =
-      Math.random() > 0.6
-        ? "rgba(96, 165, 250, "
-        : "rgba(255, 255, 255, ";
+    this.vy = -Math.random() * intensity * 120 - 70;
+    this.vx = (Math.random() - 0.5) * intensity * 75;
+    this.alpha = 0.8;
+    this.size = Math.random() * 2 + 1;
+    this.isBlue = Math.random() > 0.55;
   }
 
   update(dt: number) {
@@ -63,8 +48,8 @@ class SplashParticle {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     this.vx *= Math.exp(-1.4 * dt);
-    this.alpha -= 0.72 * dt;
-    return this.alpha > 0.02;
+    this.alpha -= 0.78 * dt;
+    return this.alpha > 0.03;
   }
 }
 
@@ -75,7 +60,6 @@ class FloatingSpark {
   vx: number;
   vy: number;
   size: number;
-  color: string;
   lifetime: number;
 
   constructor(height: number) {
@@ -83,58 +67,23 @@ class FloatingSpark {
     this.y = Math.random() * (height || 800);
     this.z = Math.random() * 600 - 300;
     this.vx = (Math.random() - 0.5) * 24;
-    this.vy = -Math.random() * 54 - 18;
-    this.size = Math.random() * 1.5 + 0.5;
+    this.vy = -Math.random() * 52 - 18;
+    this.size = Math.random() * 1.5 + 0.8;
     this.lifetime = Math.random() * 3.5 + 1.8;
-    const colors = [
-      "rgba(96, 165, 250, ",
-      "rgba(147, 197, 253, ",
-      "rgba(255, 255, 255, ",
-      "rgba(191, 219, 254, ",
-    ];
-    this.color = colors[Math.floor(Math.random() * colors.length)];
   }
 
   reset(height: number) {
     this.x = (Math.random() - 0.5) * 600;
-    this.y = (height || 800) + 20;
+    this.y = (height || 800) + 16;
     this.z = Math.random() * 600 - 300;
     this.vx = (Math.random() - 0.5) * 24;
-    this.vy = -Math.random() * 54 - 18;
-    this.size = Math.random() * 1.5 + 0.5;
+    this.vy = -Math.random() * 52 - 18;
     this.lifetime = Math.random() * 3.5 + 1.8;
-  }
-
-  update(dt: number, scrollAngle: number, globalYOffset: number, height: number) {
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
-    this.lifetime -= dt;
-
-    if (this.lifetime <= 0 || this.y < -50) {
-      this.reset(height);
-    }
-
-    const cosAngle = Math.cos(scrollAngle * 0.12);
-    const sinAngle = Math.sin(scrollAngle * 0.12);
-    return {
-      rx: this.x * cosAngle - this.z * sinAngle,
-      rz: this.x * sinAngle + this.z * cosAngle,
-      ry: this.y + globalYOffset * 0.28,
-    };
   }
 }
 
-const WAVE_POINTS_COUNT = 64;
-const SECTION_LABELS = [
-  "00 / REVEAL",
-  "01 / BIO",
-  "02 / SKILLS",
-  "03 / INTERESTS",
-  "04 / PROJECT A",
-  "05 / PROJECT B",
-  "06 / WORKFLOW",
-  "07 / CONTACT",
-];
+const WAVE_POINTS_COUNT = 52;
+const SECTION_COUNT = 8;
 
 export default function CanvasScene({
   activeStepIndex,
@@ -142,12 +91,11 @@ export default function CanvasScene({
   scrollVelocityRef,
   scrollContainerRef,
   cameraRef,
-  snapCount,
 }: CanvasSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const sizeRef = useRef({ width: 1280, height: 800, dpr: 1, totalScrollable: 5600 });
+  const sizeRef = useRef({ width: 1280, height: 800, totalScrollable: 5600 });
 
   const activeStepRef = useRef(activeStepIndex);
   useEffect(() => {
@@ -161,17 +109,12 @@ export default function CanvasScene({
   const splashParticles = useRef<SplashParticle[]>([]);
   const sparks = useRef<FloatingSpark[]>([]);
   const stars = useRef<BackgroundStar[]>([]);
-
-  const cameraShakeRef = useRef(0);
-  const ambientPulseRef = useRef(0);
-  const gsapShakeRef = useRef({ intensity: 0 });
   const rotationAngleRef = useRef(0);
   const globalYOffsetRef = useRef(0);
 
-  // Initialize particles once
   useEffect(() => {
-    stars.current = Array.from({ length: 130 }, () => new BackgroundStar());
-    sparks.current = Array.from({ length: 55 }, () => new FloatingSpark(800));
+    stars.current = Array.from({ length: 110 }, () => new BackgroundStar());
+    sparks.current = Array.from({ length: 44 }, () => new FloatingSpark(800));
     wavePoints.current = Array.from({ length: WAVE_POINTS_COUNT }, () => ({
       x: 0,
       y: 0,
@@ -180,7 +123,7 @@ export default function CanvasScene({
     }));
   }, []);
 
-  // Subtle step-change wave impulse (no jarring full-screen shake)
+  // Gentle water ripple on section change (no jarring camera shake!)
   const lastStepIndexRef = useRef(-1);
   useEffect(() => {
     if (activeStepIndex === lastStepIndexRef.current) return;
@@ -189,36 +132,19 @@ export default function CanvasScene({
     const pts = wavePoints.current;
     if (!pts.length) return;
 
-    cameraShakeRef.current = 2.0;
-    ambientPulseRef.current = 0.45;
-
-    const count = 48;
+    const count = 24;
     for (let k = 0; k < count; k++) {
       const idx = Math.floor(Math.random() * (WAVE_POINTS_COUNT - 1));
       const pt = pts[idx];
       if (!pt) continue;
-      pt.vy += Math.random() * 140 + 60;
-      if (splashParticles.current.length < 90) {
-        splashParticles.current.push(new SplashParticle(pt.x, pt.y, Math.random() * 1.4 + 0.8));
+      pt.vy += Math.random() * 95 + 40;
+      if (splashParticles.current.length < 60) {
+        splashParticles.current.push(new SplashParticle(pt.x, pt.y, Math.random() * 1.1 + 0.6));
       }
     }
   }, [activeStepIndex]);
 
-  // Subtle tactile settle bounce on snap stop
-  const lastSnapCountRef = useRef(0);
-  useEffect(() => {
-    if (!snapCount || snapCount === lastSnapCountRef.current) return;
-    lastSnapCountRef.current = snapCount;
-    gsap.killTweensOf(gsapShakeRef.current);
-    gsapShakeRef.current.intensity = 1.8;
-    gsap.to(gsapShakeRef.current, {
-      intensity: 0,
-      duration: 0.35,
-      ease: "power2.out",
-    });
-  }, [snapCount]);
-
-  // Build cached offscreen background canvas (radial glow + grid) & manage canvas resize
+  // Cache 1x background canvas (radial glow + subtle grid) and cap canvas DPR at 1.5
   useEffect(() => {
     const buildBgCache = (width: number, height: number) => {
       const off = document.createElement("canvas");
@@ -268,19 +194,18 @@ export default function CanvasScene({
 
       const width = container.clientWidth || window.innerWidth;
       const height = container.clientHeight || window.innerHeight;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { alpha: false });
       if (ctx) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       const sc = scrollContainerRef.current;
       const totalScrollable = sc ? Math.max(1000, sc.scrollHeight - sc.clientHeight) : height * 7;
-
-      sizeRef.current = { width, height, dpr, totalScrollable };
+      sizeRef.current = { width, height, totalScrollable };
       bgCanvasRef.current = buildBgCache(width, height);
 
       const pts = wavePoints.current;
@@ -304,11 +229,11 @@ export default function CanvasScene({
     };
   }, [scrollContainerRef]);
 
-  // Persistent frame-rate-independent rAF loop (NEVER restarts on scroll!)
+  // High-speed batched canvas loop (drastically fewer draw calls per frame for crisp 120Hz)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
     let animId = 0;
@@ -321,10 +246,15 @@ export default function CanvasScene({
     const focalLength = 320;
     const helixRadius = 110;
     const helixPitch = 0.007;
-    const rungsSpacing = 18;
+    const rungsSpacing = 24;
 
     const render = (now: number) => {
       animId = requestAnimationFrame(render);
+      if (document.hidden) {
+        lastTime = now;
+        return;
+      }
+
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       frameTime += dt;
@@ -335,15 +265,7 @@ export default function CanvasScene({
       const accentRgb = isEmerald ? "16, 185, 129" : "59, 130, 246";
       const accentLightRgb = isEmerald ? "52, 211, 153" : "96, 165, 250";
 
-      // Frame-rate-independent decay
-      cameraShakeRef.current *= Math.exp(-9 * dt);
-      ambientPulseRef.current *= Math.exp(-5 * dt);
-
-      const totalShake = cameraShakeRef.current + gsapShakeRef.current.intensity;
-      const shakeX = totalShake > 0.05 ? (Math.random() - 0.5) * totalShake : 0;
-      const shakeY = totalShake > 0.05 ? (Math.random() - 0.5) * totalShake : 0;
-
-      // 1. Draw cached background (single blit instead of gradient + grid loops per frame)
+      // 1. Single cached background blit
       if (bgCanvasRef.current) {
         ctx.drawImage(bgCanvasRef.current, 0, 0, width, height);
       } else {
@@ -354,80 +276,97 @@ export default function CanvasScene({
       const cam = cameraRef.current;
       const scrollRatio = scrollYRef.current / (totalScrollable || 1000);
       const targetAngle = scrollRatio * Math.PI * 4 + cam.yaw * 2.4;
-      const lerpFactor = 1 - Math.exp(-7 * dt);
+      const lerpFactor = 1 - Math.exp(-10 * dt);
       rotationAngleRef.current += (targetAngle - rotationAngleRef.current) * lerpFactor;
 
       const targetYOffset = -scrollRatio * 800 - cam.y * 42;
       globalYOffsetRef.current += (targetYOffset - globalYOffsetRef.current) * lerpFactor;
 
-      // Stereoscopic camera parallax shift opposite foreground DOM depth layers
-      const centerX = width / 2 - cam.x * 46 + shakeX;
-      const centerY = height / 2 - 80 - cam.y * 24 + shakeY;
+      const centerX = width / 2 - cam.x * 42;
+      const centerY = height / 2 - 80 - cam.y * 22;
 
-      if (ambientPulseRef.current > 0.01) {
-        ctx.fillStyle = `rgba(${accentRgb}, ${(ambientPulseRef.current * 0.08).toFixed(4)})`;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      // 2. Central vertical pole & subtle rings
+      // 2. Central vertical guide pole & subtle rings
       ctx.strokeStyle = "rgba(59, 130, 246, 0.07)";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(centerX, 50);
       ctx.lineTo(centerX, height - 74);
       ctx.stroke();
 
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.08)";
       ctx.lineWidth = 1;
-      for (let h = 100; h < height - 100; h += 140) {
-        const pulse = Math.sin(frameTime * 1.5 + h * 0.01) * 0.4 + 0.6;
-        ctx.strokeStyle = `rgba(59, 130, 246, ${(0.05 + pulse * 0.05).toFixed(3)})`;
-        ctx.beginPath();
+      ctx.beginPath();
+      for (let h = 100; h < height - 100; h += 160) {
+        ctx.moveTo(centerX + 25, h);
         ctx.arc(centerX, h, 25, 0, Math.PI * 2);
-        ctx.stroke();
       }
+      ctx.stroke();
 
-      // 3. Background stars (inverse-Z depth-of-field alpha & size falloff)
+      // 3. Batched background stars (2 fill states instead of 110 path allocations)
+      const starCos = Math.cos(rotationAngleRef.current * 0.3);
+      const starSin = Math.sin(rotationAngleRef.current * 0.3);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
       for (let i = 0; i < stars.current.length; i++) {
-        const star = stars.current[i];
-        const { rx, ry, rz } = star.update(rotationAngleRef.current, globalYOffsetRef.current);
+        const s = stars.current[i];
+        if (s.isBlue) continue;
+        const rx = s.x * starCos - s.z * starSin;
+        const rz = s.x * starSin + s.z * starCos;
         const scale = focalLength / (focalLength + rz + 400);
         if (scale < 0) continue;
         const px = centerX + rx * scale;
-        const py = centerY + ry * scale;
+        const py = centerY + (s.baseY + globalYOffsetRef.current * 0.4) * scale;
         if (px < 0 || px > width || py < 0 || py > height - 42) continue;
-        const dof = Math.max(0.18, Math.min(1, scale * 1.15));
-        ctx.fillStyle = star.color.includes("0, 102, 255")
-          ? `rgba(59, 130, 246, ${(0.55 * dof).toFixed(3)})`
-          : `rgba(255, 255, 255, ${(0.42 * dof).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(px, py, star.size * scale * (0.9 + dof * 0.35), 0, Math.PI * 2);
-        ctx.fill();
+        const sz = s.size * scale * 1.4;
+        ctx.fillRect(px, py, sz, sz);
+      }
+      ctx.fillStyle = isEmerald ? "rgba(16, 185, 129, 0.38)" : "rgba(59, 130, 246, 0.42)";
+      for (let i = 0; i < stars.current.length; i++) {
+        const s = stars.current[i];
+        if (!s.isBlue) continue;
+        const rx = s.x * starCos - s.z * starSin;
+        const rz = s.x * starSin + s.z * starCos;
+        const scale = focalLength / (focalLength + rz + 400);
+        if (scale < 0) continue;
+        const px = centerX + rx * scale;
+        const py = centerY + (s.baseY + globalYOffsetRef.current * 0.4) * scale;
+        if (px < 0 || px > width || py < 0 || py > height - 42) continue;
+        const sz = s.size * scale * 1.6;
+        ctx.fillRect(px, py, sz, sz);
       }
 
-      // 3b. Floating sparks (near particles subtly larger & brighter)
+      // 3b. Batched floating sparks
+      const sparkCos = Math.cos(rotationAngleRef.current * 0.12);
+      const sparkSin = Math.sin(rotationAngleRef.current * 0.12);
+      ctx.fillStyle = isEmerald ? "rgba(52, 211, 153, 0.3)" : "rgba(147, 197, 253, 0.3)";
       for (let i = 0; i < sparks.current.length; i++) {
-        const spark = sparks.current[i];
-        const { rx, ry, rz } = spark.update(dt, rotationAngleRef.current, globalYOffsetRef.current, height);
+        const sp = sparks.current[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.lifetime -= dt;
+        if (sp.lifetime <= 0 || sp.y < -40) sp.reset(height);
+        const rx = sp.x * sparkCos - sp.z * sparkSin;
+        const rz = sp.x * sparkSin + sp.z * sparkCos;
         const scale = focalLength / (focalLength + rz + 300);
         if (scale < 0) continue;
         const px = centerX + rx * scale;
-        const py = centerY + ry * scale;
+        const py = sp.y + globalYOffsetRef.current * 0.28;
         if (px < 0 || px > width || py < 0 || py > height - 42) continue;
-        const dof = Math.max(0.25, Math.min(1.15, scale));
-        const alpha = Math.max(0.01, Math.min(0.42, (py / (height || 600)) * 0.44 * dof));
-        ctx.fillStyle = isEmerald ? `rgba(16, 185, 129, ${alpha.toFixed(3)})` : `${spark.color}${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(px, py, spark.size * scale, 0, Math.PI * 2);
-        ctx.fill();
+        const sz = sp.size * scale * 1.5;
+        ctx.fillRect(px, py, sz, sz);
       }
 
-      // 4. Depth-sorted double helix coil (painter's algorithm: far strand behind, near strand in front)
+      // 4. Batched depth-sorted double helix coil (3 draw calls total instead of ~240!)
       const helixStartY = 40;
       const helixEndY = height - 72;
       const helixYaw = rotationAngleRef.current * 1.3 + cam.yaw * 1.6;
       const tiltShift = cam.y * 12;
+      const backDots: { x: number; y: number; r: number }[] = [];
+      const frontDots: { x: number; y: number; r: number }[] = [];
+
+      ctx.strokeStyle = `rgba(${accentRgb}, 0.11)`;
       ctx.lineWidth = 1;
-      for (let y = helixStartY; y < helixEndY; y += 6) {
+      ctx.beginPath();
+      for (let y = helixStartY; y < helixEndY; y += 8) {
         const baseAngle = helixYaw + y * helixPitch;
         const radius = helixRadius + Math.sin(frameTime * 1.2 + y * 0.004) * 5;
         const z1 = Math.sin(baseAngle) * radius;
@@ -440,85 +379,58 @@ export default function CanvasScene({
         const px2 = centerX - Math.cos(baseAngle) * radius * scale2;
         const py = y + tiltShift * ((y - height / 2) / height);
 
-        // Sort far strand first, near strand second for genuine 3D occlusion
-        const s1IsBack = z1 >= z2;
-        const backX = s1IsBack ? px1 : px2;
-        const backScale = s1IsBack ? scale1 : scale2;
-        const backZ = s1IsBack ? z1 : z2;
-        const frontX = s1IsBack ? px2 : px1;
-        const frontScale = s1IsBack ? scale2 : scale1;
-        const frontZ = s1IsBack ? z2 : z1;
+        if ((y - helixStartY) % rungsSpacing === 0) {
+          ctx.moveTo(px1, py);
+          ctx.lineTo(px2, py);
+        }
 
-        const backAlpha = Math.max(0.02, ((1 - backZ / radius) * 0.08 + 0.04));
-        const frontAlpha = Math.max(0.06, ((1 - frontZ / radius) * 0.16 + 0.1));
-
-        if (Math.round(y) % rungsSpacing === 0) {
-          ctx.strokeStyle = `rgba(${accentRgb}, ${((backAlpha + frontAlpha) * 0.34).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.moveTo(backX, py);
-          ctx.lineTo(frontX, py);
-          ctx.stroke();
-
-          ctx.fillStyle = `rgba(${accentRgb}, ${backAlpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(backX, py, 1.45 * backScale, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = `rgba(${accentLightRgb}, ${Math.min(0.65, frontAlpha * 1.9).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(frontX, py, 2.0 * frontScale, 0, Math.PI * 2);
-          ctx.fill();
+        if (z1 >= z2) {
+          backDots.push({ x: px1, y: py, r: 1.9 * scale1 });
+          frontDots.push({ x: px2, y: py, r: 2.5 * scale2 });
         } else {
-          ctx.fillStyle = `rgba(${accentRgb}, ${(backAlpha * 0.85).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(backX, py, 1.0 * backScale, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = `rgba(${accentLightRgb}, ${(frontAlpha * 0.9).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(frontX, py, 1.45 * frontScale, 0, Math.PI * 2);
-          ctx.fill();
+          backDots.push({ x: px2, y: py, r: 1.9 * scale2 });
+          frontDots.push({ x: px1, y: py, r: 2.5 * scale1 });
         }
       }
+      ctx.stroke();
 
-      // 5. Section orbit rings
-      for (let i = 0; i < SECTION_LABELS.length; i++) {
-        const relativeY = 82 + i * 54;
+      ctx.fillStyle = `rgba(${accentRgb}, 0.18)`;
+      for (let i = 0; i < backDots.length; i++) {
+        const d = backDots[i];
+        ctx.fillRect(d.x - d.r * 0.5, d.y - d.r * 0.5, d.r, d.r);
+      }
+      ctx.fillStyle = `rgba(${accentLightRgb}, 0.42)`;
+      for (let i = 0; i < frontDots.length; i++) {
+        const d = frontDots[i];
+        ctx.fillRect(d.x - d.r * 0.5, d.y - d.r * 0.5, d.r, d.r);
+      }
+
+      // 5. Section orbit rings (simplified ellipse math — crisp and ultra-cheap)
+      for (let i = 0; i < SECTION_COUNT; i++) {
         const isActive = stepIdx === i;
-        const activePulse = isActive ? Math.sin(frameTime * 4.5) * 0.15 + 0.85 : 0.35;
-        const ringRadius = isActive ? 140 : 120;
-        const py = relativeY + globalYOffsetRef.current * 0.15;
-
+        const opacity = Math.max(0.02, 1 - Math.abs(i - stepIdx) * 0.42);
+        const py = 82 + i * 54 + globalYOffsetRef.current * 0.15;
+        const rx = isActive ? 132 : 112;
+        ctx.strokeStyle = `rgba(${accentRgb}, ${(opacity * (isActive ? 0.22 : 0.08)).toFixed(3)})`;
         ctx.lineWidth = isActive ? 1.4 : 0.75;
         ctx.beginPath();
-        const segments = 28;
-        for (let s = 0; s <= segments; s++) {
-          const sAngle = (s / segments) * Math.PI * 2;
-          const depth = focalLength / (focalLength + Math.sin(sAngle) * ringRadius + 180);
-          if (depth < 0) continue;
-          const px = centerX + Math.cos(sAngle) * ringRadius * depth;
-          if (s === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        const opacity = Math.max(0.01, 1 - Math.abs(i - stepIdx) * 0.42);
-        ctx.strokeStyle = `rgba(${accentRgb}, ${(opacity * activePulse * 0.2).toFixed(3)})`;
+        ctx.ellipse(centerX, py, rx, 10, 0, 0, Math.PI * 2);
         ctx.stroke();
 
         if (isActive) {
-          const fDepth = focalLength / (focalLength - ringRadius + 180);
-          ctx.fillStyle = `rgba(${accentRgb}, ${(opacity * 0.9).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${accentLightRgb}, ${(opacity * 0.9).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(centerX, py, 3.8 * fDepth, 0, Math.PI * 2);
+          ctx.arc(centerX, py, 3.2, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // 6. Bottom spring water physics
+      // 6. Bottom spring wave physics
       const pts = wavePoints.current;
       const scrollVel = scrollVelocityRef.current;
-      if (scrollVel > 60 && pts.length) {
+      if (scrollVel > 80 && pts.length) {
         const idx = Math.floor(Math.random() * WAVE_POINTS_COUNT);
-        pts[idx].vy += Math.min(240, scrollVel * 0.08);
+        pts[idx].vy += Math.min(200, scrollVel * 0.06);
       }
 
       const mouse = mouseRef.current;
@@ -527,11 +439,11 @@ export default function CanvasScene({
           0,
           Math.min(WAVE_POINTS_COUNT - 1, Math.floor((mouse.x / width) * (WAVE_POINTS_COUNT - 1)))
         );
-        const speed = Math.min(260, Math.hypot(mouse.vx, mouse.vy) * 14 + 35);
-        for (let offset = -4; offset <= 4; offset++) {
+        const speed = Math.min(240, Math.hypot(mouse.vx, mouse.vy) * 12 + 30);
+        for (let offset = -3; offset <= 3; offset++) {
           const idx = targetIdx + offset;
           if (idx >= 0 && idx < WAVE_POINTS_COUNT) {
-            pts[idx].vy += Math.sin(frameTime * 4) * speed * (1 - Math.abs(offset) / 5) * dt * 4;
+            pts[idx].vy += Math.sin(frameTime * 4) * speed * (1 - Math.abs(offset) / 4) * dt * 4;
           }
         }
       }
@@ -545,7 +457,7 @@ export default function CanvasScene({
 
         const leftOffsets = leftOffsetsRef.current;
         const rightOffsets = rightOffsetsRef.current;
-        for (let iter = 0; iter < 3; iter++) {
+        for (let iter = 0; iter < 2; iter++) {
           for (let i = 0; i < WAVE_POINTS_COUNT; i++) {
             if (i > 0) leftOffsets[i] = waveSpread * (pts[i].y - pts[i - 1].y);
             if (i < WAVE_POINTS_COUNT - 1) rightOffsets[i] = waveSpread * (pts[i].y - pts[i + 1].y);
@@ -557,21 +469,19 @@ export default function CanvasScene({
         }
       }
 
-      // Splash particles
       if (splashParticles.current.length) {
         splashParticles.current = splashParticles.current.filter((p) => {
           const alive = p.update(dt);
           if (alive) {
-            ctx.fillStyle = `${p.color}${p.alpha.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillStyle = p.isBlue
+              ? `rgba(96, 165, 250, ${p.alpha.toFixed(2)})`
+              : `rgba(255, 255, 255, ${p.alpha.toFixed(2)})`;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
           }
           return alive;
         });
       }
 
-      // Draw water fill & highlight ridge
       if (pts.length) {
         ctx.beginPath();
         ctx.moveTo(0, height);
@@ -621,7 +531,6 @@ export default function CanvasScene({
     return () => cancelAnimationFrame(animId);
   }, [scrollYRef, scrollVelocityRef, cameraRef]);
 
-  // Passive mouse tracking
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       const m = mouseRef.current;
