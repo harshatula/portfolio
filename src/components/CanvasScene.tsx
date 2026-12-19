@@ -288,7 +288,7 @@ export default function CanvasScene({
         const step = width / (WAVE_POINTS_COUNT - 1);
         for (let i = 0; i < WAVE_POINTS_COUNT; i++) {
           pts[i].x = i * step;
-          pts[i].targetY = height - 80;
+          pts[i].targetY = height - 34;
           if (pts[i].y === 0) pts[i].y = pts[i].targetY;
         }
       }
@@ -374,11 +374,11 @@ export default function CanvasScene({
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(centerX, 50);
-      ctx.lineTo(centerX, height - 120);
+      ctx.lineTo(centerX, height - 74);
       ctx.stroke();
 
       ctx.lineWidth = 1;
-      for (let h = 100; h < height - 150; h += 140) {
+      for (let h = 100; h < height - 100; h += 140) {
         const pulse = Math.sin(frameTime * 1.5 + h * 0.01) * 0.4 + 0.6;
         ctx.strokeStyle = `rgba(59, 130, 246, ${(0.05 + pulse * 0.05).toFixed(3)})`;
         ctx.beginPath();
@@ -394,7 +394,7 @@ export default function CanvasScene({
         if (scale < 0) continue;
         const px = centerX + rx * scale;
         const py = centerY + ry * scale;
-        if (px < 0 || px > width || py < 0 || py > height - 80) continue;
+        if (px < 0 || px > width || py < 0 || py > height - 42) continue;
         const dof = Math.max(0.18, Math.min(1, scale * 1.15));
         ctx.fillStyle = star.color.includes("0, 102, 255")
           ? `rgba(59, 130, 246, ${(0.55 * dof).toFixed(3)})`
@@ -412,7 +412,7 @@ export default function CanvasScene({
         if (scale < 0) continue;
         const px = centerX + rx * scale;
         const py = centerY + ry * scale;
-        if (px < 0 || px > width || py < 0 || py > height - 80) continue;
+        if (px < 0 || px > width || py < 0 || py > height - 42) continue;
         const dof = Math.max(0.25, Math.min(1.15, scale));
         const alpha = Math.max(0.01, Math.min(0.42, (py / (height || 600)) * 0.44 * dof));
         ctx.fillStyle = isEmerald ? `rgba(16, 185, 129, ${alpha.toFixed(3)})` : `${spark.color}${alpha.toFixed(3)})`;
@@ -423,7 +423,7 @@ export default function CanvasScene({
 
       // 4. Depth-sorted double helix coil (painter's algorithm: far strand behind, near strand in front)
       const helixStartY = 40;
-      const helixEndY = height - 120;
+      const helixEndY = height - 72;
       const helixYaw = rotationAngleRef.current * 1.3 + cam.yaw * 1.6;
       const tiltShift = cam.y * 12;
       ctx.lineWidth = 1;
@@ -522,7 +522,7 @@ export default function CanvasScene({
       }
 
       const mouse = mouseRef.current;
-      if (mouse.x > -500 && mouse.y > height - 180 && pts.length) {
+      if (mouse.x > -500 && mouse.y > height - 110 && pts.length) {
         const targetIdx = Math.max(
           0,
           Math.min(WAVE_POINTS_COUNT - 1, Math.floor((mouse.x / width) * (WAVE_POINTS_COUNT - 1)))
@@ -588,9 +588,9 @@ export default function CanvasScene({
         ctx.lineTo(width, height);
         ctx.closePath();
 
-        const waterGrad = ctx.createLinearGradient(0, height - 130, 0, height);
-        waterGrad.addColorStop(0, "rgba(10, 31, 85, 0.44)");
-        waterGrad.addColorStop(0.35, "rgba(4, 18, 56, 0.72)");
+        const waterGrad = ctx.createLinearGradient(0, height - 68, 0, height);
+        waterGrad.addColorStop(0, "rgba(10, 31, 85, 0.36)");
+        waterGrad.addColorStop(0.45, "rgba(4, 18, 56, 0.72)");
         waterGrad.addColorStop(1, "rgba(4, 4, 4, 0.98)");
         ctx.fillStyle = waterGrad;
         ctx.fill();

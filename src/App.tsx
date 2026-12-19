@@ -31,7 +31,7 @@ function HelicalSection({ children, id, index, registerRefs }: HelicalSectionPro
     <div
       ref={outerRef}
       id={id}
-      className="w-full h-screen min-h-screen overflow-hidden flex items-center justify-center snap-start relative pt-16 pb-20"
+      className="w-full h-screen min-h-screen overflow-hidden flex items-center justify-center snap-start relative pt-16 pb-14"
       style={{
         transformStyle: "preserve-3d",
       }}
@@ -39,7 +39,7 @@ function HelicalSection({ children, id, index, registerRefs }: HelicalSectionPro
       <div
         ref={innerRef}
         id={`scroll-inner-${id}`}
-        className="w-full max-h-full overflow-y-auto thin-scrollbar flex flex-col items-center justify-start transform-gpu select-text py-2 sm:py-4 px-4 sm:px-6 xl:pl-32 xl:pr-10 pb-8"
+        className="w-full max-h-full overflow-y-auto thin-scrollbar flex flex-col items-center justify-start transform-gpu select-text py-2 sm:py-3 px-4 sm:px-6 xl:pl-32 xl:pr-10 pb-4"
         style={{
           transformStyle: "preserve-3d",
           willChange: "transform, opacity",
@@ -67,7 +67,7 @@ function HelicalSection({ children, id, index, registerRefs }: HelicalSectionPro
               container.scrollTo({ top: (index + 1) * liveVh, behavior: "smooth" });
             }
           }}
-          className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-[9px] font-mono tracking-widest text-[#999999]/85 hover:text-blue-400 cursor-pointer group transition-colors duration-200 z-[120] pointer-events-auto select-none"
+          className="absolute bottom-2 sm:bottom-2.5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-0.5 text-[8.5px] font-mono tracking-widest text-[#999999]/80 hover:text-blue-400 cursor-pointer group transition-colors duration-200 z-[120] pointer-events-auto select-none focus-visible:outline-2 focus-visible:outline-blue-500 rounded"
         >
           <span className="opacity-60 group-hover:opacity-100 transition-opacity">SCROLL DOWN</span>
           <svg className="w-3.5 h-3.5 animate-bounce text-blue-500/80 group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -280,6 +280,34 @@ export default function App() {
       container.removeEventListener("scrollend", handleScrollEnd);
       if (timeoutId) clearTimeout(timeoutId);
     };
+  }, []);
+
+  // Keyboard section navigation (ArrowDown/ArrowUp/PageDown/PageUp)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable) return;
+
+      const delta =
+        e.key === "ArrowDown" || e.key === "PageDown"
+          ? 1
+          : e.key === "ArrowUp" || e.key === "PageUp"
+          ? -1
+          : 0;
+      if (!delta) return;
+
+      const container = scrollContainerRef.current;
+      if (!container) return;
+      e.preventDefault();
+      const vh = vhRef.current || container.clientHeight || window.innerHeight || 800;
+      const nextStep = Math.max(0, Math.min(7, activeStepRef.current + delta));
+      container.scrollTo({ top: nextStep * vh, behavior: "smooth" });
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   // Single frame-rate-independent interpolation loop driving DOM transforms directly (works smoothly at 60/120/144Hz)

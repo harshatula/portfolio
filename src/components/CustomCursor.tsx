@@ -31,7 +31,7 @@ export default function CustomCursor() {
   const borderRadius = useSpring(cursorRadius, ringSpringConfig);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(pointer: fine)");
+    const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
     setIsFinePointer(mediaQuery.matches);
     const listener = (e: MediaQueryListEvent) => setIsFinePointer(e.matches);
     mediaQuery.addEventListener("change", listener);
@@ -88,6 +88,12 @@ export default function CustomCursor() {
       dotY.set(e.clientY);
 
       const hovered = hoveredElRef.current;
+      if (hovered && !hovered.isConnected) {
+        resetHover();
+        ringTargetX.set(e.clientX);
+        ringTargetY.set(e.clientY);
+        return;
+      }
       if (hovered) {
         const rect = hoveredRectRef.current || hovered.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
@@ -102,12 +108,21 @@ export default function CustomCursor() {
 
     const onMouseDown = () => setIsClicked(true);
     const onMouseUp = () => setIsClicked(false);
+    const onClick = () => {
+      // Clear ring cleanly when a clicked button unmounts (e.g. closing mobile menu)
+      window.setTimeout(() => {
+        if (hoveredElRef.current && !hoveredElRef.current.isConnected) {
+          resetHover();
+        }
+      }, 240);
+    };
 
     window.addEventListener("mouseover", onMouseOver, { passive: true });
     window.addEventListener("mouseout", onMouseOut, { passive: true });
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     window.addEventListener("mouseup", onMouseUp, { passive: true });
+    window.addEventListener("click", onClick, { passive: true });
     window.addEventListener("scroll", resetHover, { capture: true, passive: true });
     document.addEventListener("mouseleave", resetHover);
 
@@ -117,6 +132,7 @@ export default function CustomCursor() {
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("click", onClick);
       window.removeEventListener("scroll", resetHover, true);
       document.removeEventListener("mouseleave", resetHover);
     };

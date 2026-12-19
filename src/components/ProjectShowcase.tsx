@@ -276,7 +276,7 @@ export default function ProjectShowcase({
   return (
     <section
       id={activeProjectIndex === 0 ? "projects-showcase-1" : "projects-showcase-2"}
-      className="relative py-8 sm:py-12 px-6 max-w-7xl mx-auto select-none overflow-hidden"
+      className="relative py-4 sm:py-6 px-6 max-w-7xl mx-auto select-none overflow-hidden"
     >
       {/* Dynamic subtle ambient glow matched to project accent */}
       <div
@@ -289,7 +289,7 @@ export default function ProjectShowcase({
       />
 
       {/* Title block */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-4">
         <div className="space-y-1.5 text-left">
           <span className="text-[10px] font-mono tracking-widest text-blue-400 uppercase">
             04 . {t.navProjects}
@@ -489,7 +489,7 @@ export default function ProjectShowcase({
         >
           <div data-depth="1.25" data-tilt="true" className="will-change-transform w-full flex justify-center">
             <div className="p-[1px] bg-gradient-to-br from-white/25 via-transparent to-transparent rounded-[44px] w-full max-w-[330px]">
-            <div className="w-full max-w-[330px] max-h-[600px] aspect-[9/18] relative rounded-[42px] border border-neutral-800 bg-[#070708] shadow-2xl p-3.5 flex flex-col justify-between overflow-hidden">
+            <div className="w-full max-w-[330px] max-h-[550px] aspect-[9/18] relative rounded-[42px] border border-neutral-800 bg-[#070708] shadow-2xl p-3.5 flex flex-col justify-between overflow-hidden">
               {/* Top camera/sensor bar */}
               <div className="absolute top-2 left-1/2 -translate-x-1/2 w-32 h-5 flex items-center justify-between px-4 text-[8.5px] font-mono text-neutral-400 z-30 bg-black/80 rounded-full border border-white/5">
                 <span>9:41</span>
