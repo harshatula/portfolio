@@ -33,7 +33,7 @@ export default function ContactSection({ currentLang }: ContactSectionProps) {
   ];
 
   return (
-    <section id="contact" className="relative py-20 px-6 max-w-7xl mx-auto select-none overflow-hidden">
+    <section id="contact" className="relative w-full shrink-0 py-16 sm:py-20 pb-10 px-6 max-w-7xl mx-auto select-none">
       <div
         className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[780px] h-[380px] rounded-t-full pointer-events-none -z-10"
         style={{ background: "radial-gradient(ellipse at bottom, rgba(59,130,246,0.12) 0%, transparent 70%)" }}

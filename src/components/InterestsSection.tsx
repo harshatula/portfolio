@@ -26,7 +26,7 @@ export default function InterestsSection({ currentLang }: InterestsSectionProps)
   const t = LOCALIZATION[currentLang];
 
   return (
-    <section id="interests" className="relative py-16 px-6 max-w-7xl mx-auto select-none">
+    <section id="interests" className="relative w-full shrink-0 py-12 sm:py-16 pb-10 px-6 max-w-7xl mx-auto select-none">
       {/* Ambient backdrop */}
       <div
         data-depth="-0.4"

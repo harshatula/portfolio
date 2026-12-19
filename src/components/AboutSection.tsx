@@ -33,7 +33,7 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
   ];
 
   return (
-    <section id="about" className="relative py-24 px-6 max-w-7xl mx-auto select-none">
+    <section id="about" className="relative w-full shrink-0 py-16 sm:py-24 pb-10 px-6 max-w-7xl mx-auto select-none">
       
       {/* Absolute glow balls for visual rhythm */}
       <div

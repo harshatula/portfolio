@@ -37,7 +37,7 @@ export default function WorkflowSection({ currentLang }: WorkflowSectionProps) {
   const ActiveIcon = WORKFLOW_ICONS[WORKFLOW_STEPS[activeStepIdx].icon] ?? HelpCircle;
 
   return (
-    <section id="workflow" className="relative py-8 sm:py-10 px-6 max-w-7xl mx-auto select-none overflow-hidden">
+    <section id="workflow" className="relative w-full shrink-0 py-8 sm:py-10 pb-10 px-6 max-w-7xl mx-auto select-none">
       <div
         data-depth="-0.4"
         className="absolute left-10 top-1/4 w-96 h-96 rounded-full pointer-events-none -z-10"

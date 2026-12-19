@@ -52,7 +52,7 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
   };
 
   return (
-    <section className="relative w-full h-screen flex flex-col justify-center items-center px-6 overflow-hidden select-none">
+    <section className="relative w-full shrink-0 min-h-[calc(100vh-8rem)] flex flex-col justify-center items-center px-6 py-10 select-none">
       
       {/* Decorative radial glow backing (zero GPU blur pass) */}
       <div

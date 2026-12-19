@@ -61,7 +61,7 @@ export default function TechnicalSection({ currentLang, activeCategory, setActiv
   const chartData = RADAR_DATASETS[activeCategory] || RADAR_DATASETS.mobile;
 
   return (
-    <section id="skills" className="relative py-16 px-6 max-w-7xl mx-auto select-none overflow-hidden">
+    <section id="skills" className="relative w-full shrink-0 py-12 sm:py-16 pb-10 px-6 max-w-7xl mx-auto select-none">
       <div
         data-depth="-0.4"
         className="absolute right-0 top-1/3 w-96 h-96 rounded-full pointer-events-none -z-10"

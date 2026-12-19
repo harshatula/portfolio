@@ -276,7 +276,7 @@ export default function ProjectShowcase({
   return (
     <section
       id={activeProjectIndex === 0 ? "projects-showcase-1" : "projects-showcase-2"}
-      className="relative py-4 sm:py-6 px-6 max-w-7xl mx-auto select-none overflow-hidden"
+      className="relative w-full shrink-0 py-4 sm:py-6 pb-10 px-6 max-w-7xl mx-auto select-none"
     >
       {/* Dynamic subtle ambient glow matched to project accent */}
       <div

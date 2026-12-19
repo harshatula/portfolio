@@ -37,10 +37,12 @@ function HelicalSection({ children, id, index, registerRefs }: HelicalSectionPro
       <div
         ref={innerRef}
         id={`scroll-inner-${id}`}
-        className="w-full max-h-full overflow-y-auto thin-scrollbar flex flex-col items-center justify-start select-text py-2 sm:py-3 px-4 sm:px-6 xl:pl-32 xl:pr-10 pb-4"
+        className="w-full max-h-full overflow-y-auto overflow-x-hidden thin-scrollbar flex flex-col items-center justify-start select-text py-2 sm:py-3 px-4 sm:px-6 xl:pl-32 xl:pr-10 pb-10"
         style={{ willChange: "transform, opacity" }}
       >
-        {children}
+        <div className="w-full shrink-0 flex flex-col items-center">
+          {children}
+        </div>
       </div>
 
       {id !== "contact" && (
