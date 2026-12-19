@@ -51,7 +51,7 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
             </h2>
           </div>
           
-          <div className="glass-panel rounded-2xl p-6 relative overflow-hidden glow-card">
+          <div data-depth="0.7" className="glass-panel rounded-2xl p-6 relative overflow-hidden glow-card will-change-transform">
             <div className="space-y-5">
               <div className="border-b border-white/[0.06] pb-4">
                 <span className="text-[10px] uppercase font-mono text-neutral-400 block mb-1">
@@ -81,7 +81,7 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
         </div>
 
         {/* Right column: Story Narrative & Philosophical Cards */}
-        <div className="lg:col-span-7 space-y-12">
+        <div data-depth="0.3" className="lg:col-span-7 space-y-12 will-change-transform">
           
           {/* Paragraph Bio */}
           <div className="space-y-6 bg-white/5 border-l border-white/10 p-6 backdrop-blur-md text-left">

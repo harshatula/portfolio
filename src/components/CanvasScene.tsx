@@ -6,6 +6,7 @@ interface CanvasSceneProps {
   scrollYRef: React.MutableRefObject<number>;
   scrollVelocityRef: React.MutableRefObject<number>;
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
+  cameraRef: React.MutableRefObject<{ x: number; y: number; yaw: number; pitch: number }>;
   snapCount?: number;
 }
 
@@ -140,6 +141,7 @@ export default function CanvasScene({
   scrollYRef,
   scrollVelocityRef,
   scrollContainerRef,
+  cameraRef,
   snapCount,
 }: CanvasSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -349,16 +351,18 @@ export default function CanvasScene({
         ctx.fillRect(0, 0, width, height);
       }
 
+      const cam = cameraRef.current;
       const scrollRatio = scrollYRef.current / (totalScrollable || 1000);
-      const targetAngle = scrollRatio * Math.PI * 4;
+      const targetAngle = scrollRatio * Math.PI * 4 + cam.yaw * 2.4;
       const lerpFactor = 1 - Math.exp(-7 * dt);
       rotationAngleRef.current += (targetAngle - rotationAngleRef.current) * lerpFactor;
 
-      const targetYOffset = -scrollRatio * 800;
+      const targetYOffset = -scrollRatio * 800 - cam.y * 42;
       globalYOffsetRef.current += (targetYOffset - globalYOffsetRef.current) * lerpFactor;
 
-      const centerX = width / 2 + shakeX;
-      const centerY = height / 2 - 80 + shakeY;
+      // Stereoscopic camera parallax shift opposite foreground DOM depth layers
+      const centerX = width / 2 - cam.x * 46 + shakeX;
+      const centerY = height / 2 - 80 - cam.y * 24 + shakeY;
 
       if (ambientPulseRef.current > 0.01) {
         ctx.fillStyle = `rgba(${accentRgb}, ${(ambientPulseRef.current * 0.08).toFixed(4)})`;
@@ -382,7 +386,7 @@ export default function CanvasScene({
         ctx.stroke();
       }
 
-      // 3. Background stars
+      // 3. Background stars (inverse-Z depth-of-field alpha & size falloff)
       for (let i = 0; i < stars.current.length; i++) {
         const star = stars.current[i];
         const { rx, ry, rz } = star.update(rotationAngleRef.current, globalYOffsetRef.current);
@@ -391,13 +395,16 @@ export default function CanvasScene({
         const px = centerX + rx * scale;
         const py = centerY + ry * scale;
         if (px < 0 || px > width || py < 0 || py > height - 80) continue;
-        ctx.fillStyle = star.color;
+        const dof = Math.max(0.18, Math.min(1, scale * 1.15));
+        ctx.fillStyle = star.color.includes("0, 102, 255")
+          ? `rgba(59, 130, 246, ${(0.55 * dof).toFixed(3)})`
+          : `rgba(255, 255, 255, ${(0.42 * dof).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(px, py, star.size * scale, 0, Math.PI * 2);
+        ctx.arc(px, py, star.size * scale * (0.9 + dof * 0.35), 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 3b. Floating sparks
+      // 3b. Floating sparks (near particles subtly larger & brighter)
       for (let i = 0; i < sparks.current.length; i++) {
         const spark = sparks.current[i];
         const { rx, ry, rz } = spark.update(dt, rotationAngleRef.current, globalYOffsetRef.current, height);
@@ -406,19 +413,22 @@ export default function CanvasScene({
         const px = centerX + rx * scale;
         const py = centerY + ry * scale;
         if (px < 0 || px > width || py < 0 || py > height - 80) continue;
-        const alpha = Math.max(0.01, Math.min(0.35, (py / (height || 600)) * 0.44));
-        ctx.fillStyle = isEmerald ? `rgba(16, 185, 129, ${alpha})` : `${spark.color}${alpha})`;
+        const dof = Math.max(0.25, Math.min(1.15, scale));
+        const alpha = Math.max(0.01, Math.min(0.42, (py / (height || 600)) * 0.44 * dof));
+        ctx.fillStyle = isEmerald ? `rgba(16, 185, 129, ${alpha.toFixed(3)})` : `${spark.color}${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(px, py, spark.size * scale, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 4. Double helix coil
+      // 4. Depth-sorted double helix coil (painter's algorithm: far strand behind, near strand in front)
       const helixStartY = 40;
       const helixEndY = height - 120;
+      const helixYaw = rotationAngleRef.current * 1.3 + cam.yaw * 1.6;
+      const tiltShift = cam.y * 12;
       ctx.lineWidth = 1;
       for (let y = helixStartY; y < helixEndY; y += 6) {
-        const baseAngle = rotationAngleRef.current * 1.3 + y * helixPitch;
+        const baseAngle = helixYaw + y * helixPitch;
         const radius = helixRadius + Math.sin(frameTime * 1.2 + y * 0.004) * 5;
         const z1 = Math.sin(baseAngle) * radius;
         const z2 = -z1;
@@ -428,25 +438,45 @@ export default function CanvasScene({
 
         const px1 = centerX + Math.cos(baseAngle) * radius * scale1;
         const px2 = centerX - Math.cos(baseAngle) * radius * scale2;
-        const depthFade = Math.max(0.01, (1.2 - Math.abs(z1 / radius)) * 0.14);
+        const py = y + tiltShift * ((y - height / 2) / height);
+
+        // Sort far strand first, near strand second for genuine 3D occlusion
+        const s1IsBack = z1 >= z2;
+        const backX = s1IsBack ? px1 : px2;
+        const backScale = s1IsBack ? scale1 : scale2;
+        const backZ = s1IsBack ? z1 : z2;
+        const frontX = s1IsBack ? px2 : px1;
+        const frontScale = s1IsBack ? scale2 : scale1;
+        const frontZ = s1IsBack ? z2 : z1;
+
+        const backAlpha = Math.max(0.02, ((1 - backZ / radius) * 0.08 + 0.04));
+        const frontAlpha = Math.max(0.06, ((1 - frontZ / radius) * 0.16 + 0.1));
 
         if (Math.round(y) % rungsSpacing === 0) {
-          ctx.strokeStyle = `rgba(${accentRgb}, ${(depthFade * 0.78).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${accentRgb}, ${((backAlpha + frontAlpha) * 0.34).toFixed(3)})`;
           ctx.beginPath();
-          ctx.moveTo(px1, y);
-          ctx.lineTo(px2, y);
+          ctx.moveTo(backX, py);
+          ctx.lineTo(frontX, py);
           ctx.stroke();
 
-          ctx.fillStyle = `rgba(${accentLightRgb}, ${(depthFade * 1.7).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${accentRgb}, ${backAlpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(px1, y, 1.8 * scale1, 0, Math.PI * 2);
-          ctx.arc(px2, y, 1.8 * scale2, 0, Math.PI * 2);
+          ctx.arc(backX, py, 1.45 * backScale, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(${accentLightRgb}, ${Math.min(0.65, frontAlpha * 1.9).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(frontX, py, 2.0 * frontScale, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.fillStyle = `rgba(${accentRgb}, ${depthFade.toFixed(3)})`;
+          ctx.fillStyle = `rgba(${accentRgb}, ${(backAlpha * 0.85).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(px1, y, 1.2 * scale1, 0, Math.PI * 2);
-          ctx.arc(px2, y, 1.2 * scale2, 0, Math.PI * 2);
+          ctx.arc(backX, py, 1.0 * backScale, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(${accentLightRgb}, ${(frontAlpha * 0.9).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(frontX, py, 1.45 * frontScale, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -589,7 +619,7 @@ export default function CanvasScene({
 
     animId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animId);
-  }, [scrollYRef, scrollVelocityRef]);
+  }, [scrollYRef, scrollVelocityRef, cameraRef]);
 
   // Passive mouse tracking
   useEffect(() => {

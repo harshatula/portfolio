@@ -94,21 +94,40 @@ export default function App() {
   const activeStepRef = useRef(0);
   const vhRef = useRef(800);
 
+  // Depth-mapping camera refs shared with CanvasScene (zero React re-renders per frame)
+  const pointerTargetRef = useRef({ x: 0, y: 0 });
+  const cameraRef = useRef({ x: 0, y: 0, yaw: 0, pitch: 0 });
+  const reducedMotionRef = useRef(false);
+
   const sectionOuterRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sectionInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const depthNodesRefs = useRef<{ el: HTMLElement; depth: number; tilt: boolean }[][]>([]);
 
   const registerRefs = React.useCallback(
     (index: number, outer: HTMLDivElement | null, inner: HTMLDivElement | null) => {
       sectionOuterRefs.current[index] = outer;
       sectionInnerRefs.current[index] = inner;
+      if (inner) {
+        const nodes = Array.from(inner.querySelectorAll<HTMLElement>("[data-depth]")).map((el) => ({
+          el,
+          depth: parseFloat(el.dataset.depth || "0"),
+          tilt: el.dataset.tilt === "true",
+        }));
+        depthNodesRefs.current[index] = nodes;
+      } else {
+        depthNodesRefs.current[index] = [];
+      }
     },
     []
   );
 
-  // Apply 3D helical transform directly on DOM nodes (zero React re-renders per frame)
+  // Apply cylindrical 3D depth-mapped turns & layered parallax directly on DOM nodes
   const applySectionTransforms = React.useCallback((scrollPos: number) => {
     const vh = vhRef.current || 800;
     const activeIdx = Math.round(scrollPos / vh);
+    const cam = cameraRef.current;
+    const reduce = reducedMotionRef.current;
+    const cylinderRadius = Math.max(760, vh * 0.95);
 
     for (let i = 0; i < sectionInnerRefs.current.length; i++) {
       const inner = sectionInnerRefs.current[i];
@@ -118,28 +137,98 @@ export default function App() {
       const progress = (scrollPos - i * vh) / vh;
       const absProgress = Math.abs(progress);
 
-      if (absProgress > 1.05) {
-        if (inner.style.opacity !== "0") {
-          inner.style.opacity = "0";
-        }
-        if (outer.style.pointerEvents !== "none") {
-          outer.style.pointerEvents = "none";
-        }
+      if (absProgress > 1.12) {
+        if (inner.style.opacity !== "0") inner.style.opacity = "0";
+        if (outer.style.pointerEvents !== "none") outer.style.pointerEvents = "none";
         continue;
       }
 
-      const rotateY = progress * -52;
-      const translateZ = -absProgress * 460;
-      const translateX = Math.sin(progress * Math.PI) * -120;
-      const translateY = progress * -120;
-      const scale = 1 - Math.min(0.18, absProgress * 0.18);
-      const opacity = Math.max(0, 1 - absProgress * 1.15);
+      if (reduce) {
+        const opacity = Math.max(0, 1 - absProgress * 1.1);
+        inner.style.transform = absProgress < 0.002 ? "none" : `translate3d(0, ${(-progress * 32).toFixed(1)}px, 0)`;
+        inner.style.opacity = opacity.toFixed(3);
+        outer.style.pointerEvents = activeIdx === i || absProgress < 0.7 ? "auto" : "none";
+        continue;
+      }
 
-      inner.style.transform = `perspective(1600px) rotateY(${rotateY.toFixed(2)}deg) translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-      inner.style.opacity = opacity.toFixed(3);
+      const isIdleAtCenter =
+        absProgress < 0.0015 && Math.abs(cam.x) < 0.004 && Math.abs(cam.y) < 0.004;
+
+      if (isIdleAtCenter) {
+        // Snap to identity when settled so text renders at native pixel sharpness
+        inner.style.transform = "none";
+        inner.style.opacity = "1";
+      } else {
+        // True cylindrical arc turn (cosine Z falloff + sine lateral swing + tangent facing angle)
+        const arcAngle = progress * 0.74;
+        const cylX = Math.sin(arcAngle) * cylinderRadius * -0.2;
+        const cylZ = -(1 - Math.cos(arcAngle)) * cylinderRadius * 0.72;
+        const cylY = progress * -96;
+        const rotY = -arcAngle * (180 / Math.PI) * 0.65 + (absProgress < 0.45 ? cam.x * 1.4 : 0);
+        const rotX = -progress * 4.5 + (absProgress < 0.45 ? -cam.y * 1.1 : 0);
+        const scale = 1 - Math.min(0.16, absProgress * 0.16);
+        const opacity = Math.max(0, 1 - Math.pow(absProgress, 1.32) * 1.05);
+
+        inner.style.transform = `perspective(1600px) translate3d(${cylX.toFixed(1)}px, ${cylY.toFixed(1)}px, ${cylZ.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        inner.style.opacity = opacity.toFixed(3);
+      }
+
       outer.style.pointerEvents = activeIdx === i || absProgress < 0.7 ? "auto" : "none";
+
+      // Update cached per-layer depth-map offsets (foreground/midground/background parallax)
+      const nodes = depthNodesRefs.current[i];
+      if (nodes && nodes.length) {
+        for (let n = 0; n < nodes.length; n++) {
+          const { el, depth, tilt } = nodes[n];
+          if (isIdleAtCenter) {
+            el.style.transform = "none";
+            continue;
+          }
+          const px = (-cam.x * 14 - progress * 54) * depth;
+          const py = (-cam.y * 9 - progress * 16) * depth;
+          const pz = depth * 18 * (1 - Math.min(1, absProgress));
+          if (tilt) {
+            const tiltY = cam.x * 5.2 - progress * 9;
+            const tiltX = -cam.y * 4.0;
+            el.style.transform = `perspective(1200px) translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, ${pz.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`;
+          } else {
+            el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, ${pz.toFixed(1)}px)`;
+          }
+        }
+      }
     }
   }, []);
+
+  // Track reduced motion preference and viewport pointer parallax targets
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionRef.current = mq.matches;
+    const onMq = (e: MediaQueryListEvent) => {
+      reducedMotionRef.current = e.matches;
+      applySectionTransforms(currentScrollYRef.current);
+    };
+    mq.addEventListener("change", onMq);
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || reducedMotionRef.current) return;
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      pointerTargetRef.current.x = Math.max(-1, Math.min(1, (e.clientX / w - 0.5) * 2));
+      pointerTargetRef.current.y = Math.max(-1, Math.min(1, (e.clientY / h - 0.5) * 2));
+    };
+    const onPointerLeave = () => {
+      pointerTargetRef.current.x = 0;
+      pointerTargetRef.current.y = 0;
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("mouseleave", onPointerLeave);
+    return () => {
+      mq.removeEventListener("change", onMq);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("mouseleave", onPointerLeave);
+    };
+  }, [applySectionTransforms]);
 
   // Keep viewport height cached on resize
   useEffect(() => {
@@ -207,19 +296,43 @@ export default function App() {
       const current = currentScrollYRef.current;
       const diff = target - current;
 
+      // Smooth damped pointer camera orbit (synchronized with CanvasScene)
+      const cam = cameraRef.current;
+      const pTarget = pointerTargetRef.current;
+      const camLerp = 1 - Math.exp(-8 * dt);
+      const dCamX = pTarget.x - cam.x;
+      const dCamY = pTarget.y - cam.y;
+      let dirty = false;
+
+      if (Math.abs(dCamX) > 0.001 || Math.abs(dCamY) > 0.001) {
+        cam.x += dCamX * camLerp;
+        cam.y += dCamY * camLerp;
+        cam.yaw = cam.x * 0.08;
+        cam.pitch = cam.y * 0.05;
+        dirty = true;
+      } else if (cam.x !== pTarget.x || cam.y !== pTarget.y) {
+        cam.x = pTarget.x;
+        cam.y = pTarget.y;
+        dirty = true;
+      }
+
       if (Math.abs(diff) > 0.1) {
         // Snappy exponential damping (~16s^-1): responsive without floaty lag
         const factor = 1 - Math.exp(-16 * dt);
         const next = current + diff * factor;
         scrollVelocityRef.current = Math.abs(next - current) / dt;
         currentScrollYRef.current = next;
-        applySectionTransforms(next);
+        dirty = true;
       } else {
         scrollVelocityRef.current = 0;
         if (current !== target) {
           currentScrollYRef.current = target;
-          applySectionTransforms(target);
+          dirty = true;
         }
+      }
+
+      if (dirty) {
+        applySectionTransforms(currentScrollYRef.current);
       }
     };
 
@@ -277,6 +390,7 @@ export default function App() {
           scrollYRef={currentScrollYRef}
           scrollVelocityRef={scrollVelocityRef}
           scrollContainerRef={scrollContainerRef}
+          cameraRef={cameraRef}
           snapCount={snapCount}
         />
       </div>

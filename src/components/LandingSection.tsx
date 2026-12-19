@@ -55,74 +55,81 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
     <section className="relative w-full h-screen flex flex-col justify-center items-center px-6 overflow-hidden select-none">
       
       {/* Decorative cybernetic overlay circle backing */}
-      <div className="absolute w-[600px] h-[600px] rounded-full bg-blue-500/5 blur-[150px] pointer-events-none -z-10 animate-glow-pulse"></div>
+      <div data-depth="-0.5" className="absolute w-[600px] h-[600px] rounded-full bg-blue-500/5 blur-[150px] pointer-events-none -z-10 animate-glow-pulse will-change-transform"></div>
 
       {/* Cinematic Content Stack */}
       <div className="text-center max-w-4xl z-25 mt-10">
         
         {/* Animated Mobile Developer Tag badge */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, ease: "easeOut" }}
-          className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white/5 border border-white/10 text-[10px] tracking-[0.4em] font-mono text-blue-400 uppercase mb-8"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
-          {t.role}
-        </motion.div>
+        <div data-depth="0.45" className="will-change-transform">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, ease: "easeOut" }}
+            className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white/5 border border-white/10 text-[10px] tracking-[0.4em] font-mono text-blue-400 uppercase mb-8"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+            {t.role}
+          </motion.div>
+        </div>
 
         {/* Floating Huge display title (whole-string for Telugu so conjuncts stay intact) */}
-        <motion.h1 
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className={`font-display font-extrabold text-5xl sm:text-7xl md:text-[84px] leading-[1.1] mb-6 text-white transform-gpu ${
-            currentLang === "te" ? "tracking-normal" : "tracking-tight"
-          }`}
-        >
-          {currentLang === "te" ? (
-            <motion.span
-              key="te-title"
-              variants={letterVariants}
-              className="inline-block"
-            >
-              {t.name}
-            </motion.span>
-          ) : (
-            titleLetters.map((letter, idx) => (
-              <motion.span 
-                key={idx} 
+        <div data-depth="1.15" className="will-change-transform">
+          <motion.h1 
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className={`font-display font-extrabold text-5xl sm:text-7xl md:text-[84px] leading-[1.1] mb-6 text-white transform-gpu ${
+              currentLang === "te" ? "tracking-normal" : "tracking-tight"
+            }`}
+          >
+            {currentLang === "te" ? (
+              <motion.span
+                key="te-title"
                 variants={letterVariants}
                 className="inline-block"
-                style={{ transformStyle: "preserve-3d" }}
               >
-                {letter === " " ? "\u00A0" : letter}
+                {t.name}
               </motion.span>
-            ))
-          )}
-        </motion.h1>
+            ) : (
+              titleLetters.map((letter, idx) => (
+                <motion.span 
+                  key={idx} 
+                  variants={letterVariants}
+                  className="inline-block"
+                  style={{ transformStyle: "preserve-3d" }}
+                >
+                  {letter === " " ? "\u00A0" : letter}
+                </motion.span>
+              ))
+            )}
+          </motion.h1>
+        </div>
 
         {/* Dynamic description/tagline */}
-        <motion.p 
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
-          className={`text-[11px] sm:text-xs text-white/60 max-w-xl mx-auto mb-12 leading-relaxed ${
-            currentLang === "te"
-              ? "font-sans tracking-normal normal-case text-sm"
-              : "font-mono tracking-[0.2em] uppercase"
-          }`}
-        >
-          {t.tagline}
-        </motion.p>
+        <div data-depth="0.6" className="will-change-transform">
+          <motion.p 
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
+            className={`text-[11px] sm:text-xs text-white/60 max-w-xl mx-auto mb-12 leading-relaxed ${
+              currentLang === "te"
+                ? "font-sans tracking-normal normal-case text-sm"
+                : "font-mono tracking-[0.2em] uppercase"
+            }`}
+          >
+            {t.tagline}
+          </motion.p>
+        </div>
 
         {/* CTA Buttons Group */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1.1, ease: "easeOut" }}
-          className="flex flex-wrap items-center justify-center gap-4 max-w-lg sm:max-w-none mx-auto"
-        >
+        <div data-depth="0.85" className="will-change-transform">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 1.1, ease: "easeOut" }}
+            className="flex flex-wrap items-center justify-center gap-4 max-w-lg sm:max-w-none mx-auto"
+          >
           {/* Explore Button */}
           <button 
             onClick={() => handleScrollTo("about")}
@@ -160,7 +167,8 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
             <Mail className="w-3.5 h-3.5 text-neutral-400 group-hover:scale-110 transition-transform duration-300" />
             <span>{t.contactBtn}</span>
           </button>
-        </motion.div>
+          </motion.div>
+        </div>
 
       </div>
 

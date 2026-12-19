@@ -34,7 +34,7 @@ export default function ContactSection({ currentLang }: ContactSectionProps) {
       {/* Contact endpoints centered container */}
       <div className="max-w-3xl mx-auto w-full mt-8 space-y-12">
         
-        <div className="space-y-3 text-center">
+        <div data-depth="0.5" className="space-y-3 text-center will-change-transform">
           <span className="text-[10px] font-mono tracking-widest text-blue-400 uppercase block">06 . {t.navContact}</span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-light text-[#E0E0E0] tracking-[0.1em] uppercase">{t.contactTitle}</h2>
           <p className="text-[11px] font-mono tracking-wider text-neutral-400 max-w-xl mx-auto uppercase">
@@ -42,7 +42,7 @@ export default function ContactSection({ currentLang }: ContactSectionProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
+        <div data-depth="0.9" className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6 will-change-transform">
           {socials.map((social) => (
             <a
               key={social.name}

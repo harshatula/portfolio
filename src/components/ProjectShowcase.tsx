@@ -338,7 +338,7 @@ export default function ProjectShowcase({
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
       >
         {/* Left column */}
-        <div className="lg:col-span-7 space-y-5">
+        <div data-depth="0.35" className="lg:col-span-7 space-y-5 will-change-transform">
           <div className="space-y-4">
             <motion.div variants={infoItemVariants} className="space-y-2 text-left">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -486,9 +486,9 @@ export default function ProjectShowcase({
         <motion.div
           variants={deviceVariants}
           className="lg:col-span-5 flex justify-center w-full"
-          style={{ transformStyle: "preserve-3d" }}
         >
-          <div className="p-[1px] bg-gradient-to-br from-white/25 via-transparent to-transparent rounded-[44px]">
+          <div data-depth="1.25" data-tilt="true" className="will-change-transform w-full flex justify-center">
+            <div className="p-[1px] bg-gradient-to-br from-white/25 via-transparent to-transparent rounded-[44px] w-full max-w-[330px]">
             <div className="w-full max-w-[330px] max-h-[600px] aspect-[9/18] relative rounded-[42px] border border-neutral-800 bg-[#070708] shadow-2xl p-3.5 flex flex-col justify-between overflow-hidden">
               {/* Top camera/sensor bar */}
               <div className="absolute top-2 left-1/2 -translate-x-1/2 w-32 h-5 flex items-center justify-between px-4 text-[8.5px] font-mono text-neutral-400 z-30 bg-black/80 rounded-full border border-white/5">
@@ -888,6 +888,7 @@ export default function ProjectShowcase({
 
               <div className="w-24 h-1 rounded-full bg-neutral-700 mx-auto mt-1" />
             </div>
+          </div>
           </div>
         </motion.div>
       </motion.div>
