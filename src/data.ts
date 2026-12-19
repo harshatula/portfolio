@@ -190,7 +190,7 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
     title: "Automated Web Deployment",
     subtitle: "CI/CD Pipelines",
     description:
-      "Shipping web exports automatically through GitHub Actions to GitHub Pages and Vercel on pushes to main.",
+      "Shipping web exports automatically through GitHub Actions to GitHub Pages on pushes to main.",
     icon: "Send"
   }
 ];

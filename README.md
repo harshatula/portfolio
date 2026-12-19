@@ -1,8 +1,10 @@
 # Harsha Pranay — Portfolio
 
+[![Deploy Portfolio to GitHub Pages](https://github.com/harshatula/potfolio/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/harshatula/potfolio/actions/workflows/deploy-pages.yml)
+
 An interactive portfolio for **Harsha Pranay** showcasing cross-platform mobile and web projects, technical tooling, design principles, and development workflow, built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS**.
 
-**Live Site:** [https://potfolio-one-phi.vercel.app](https://potfolio-one-phi.vercel.app)
+**Live Site:** [https://harshatula.github.io/potfolio/](https://harshatula.github.io/potfolio/)
 
 ---
 
@@ -26,7 +28,7 @@ An interactive portfolio for **Harsha Pranay** showcasing cross-platform mobile 
 | Styling | Tailwind CSS `^4.1.14`, `@tailwindcss/vite` |
 | Animation & Icons | `motion` `^12.23.24`, `gsap` `^3.15.0`, `lucide-react` `^0.546.0` |
 | Visualization | `recharts` `^3.8.1`, HTML5 Canvas (`CanvasScene.tsx`) |
-| Hosting | Vercel |
+| Hosting | GitHub Pages via GitHub Actions |
 
 ---
 
@@ -87,7 +89,13 @@ No environment variables or API keys are required to run this portfolio.
 
 ---
 
+## Deployment
+
+Every push to `main` or `master` (or a manual run via **Actions → Deploy Portfolio to GitHub Pages**) runs [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml), which type-checks, builds with `VITE_BASE_PATH=/${{ github.event.repository.name }}/`, adds `.nojekyll` and `404.html`, and deploys `dist/` to GitHub Pages.
+
+---
+
 ## Notes
 
-- The repository keeps the original `potfolio` name to preserve the existing Vercel deployment URL (`https://potfolio-one-phi.vercel.app`).
+- Because `VITE_BASE_PATH` is read dynamically from the repository name, the Pages build works cleanly even if the repository is renamed later.
 - To add a LinkedIn profile or resume later, add the verified URL to `src/components/ContactSection.tsx` (and optionally `src/components/LandingSection.tsx`, or host the PDF under `public/resume.pdf`).
