@@ -15,52 +15,34 @@ interface HelicalSectionProps {
   children: React.ReactNode;
   id: string;
   index: number;
-  scrollY: number;
+  registerRefs: (index: number, outer: HTMLDivElement | null, inner: HTMLDivElement | null) => void;
 }
 
-function HelicalSection({ children, id, index, scrollY }: HelicalSectionProps) {
-  const [vh, setVh] = useState(800);
-  
+function HelicalSection({ children, id, index, registerRefs }: HelicalSectionProps) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    setVh(window.innerHeight || 800);
-    const handleResize = () => setVh(window.innerHeight || 800);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  // Compute scroll offset progress for the current step (0 matches center)
-  const targetScroll = index * vh;
-  const progress = (scrollY - targetScroll) / vh;
-  
-  // Helical spiral variables (rotated around central Y axis)
-  const rotateY = progress * -75; // 75 deg continuous spiral
-  const translateZ = -Math.abs(progress) * 700; // recess back into the 3D depth
-  const translateX = Math.sin(progress * Math.PI) * -180; // sweep sidebar
-  const translateY = progress * -180; // vertical drift
-  const scale = 1 - Math.min(0.24, Math.abs(progress) * 0.24);
-  const opacity = Math.max(0, 1 - Math.abs(progress) * 1.1);
-
-  const isFarHidden = Math.abs(progress) > 0.98;
-  const isCurrentlyActive = Math.round(scrollY / vh) === index;
+    registerRefs(index, outerRef.current, innerRef.current);
+    return () => registerRefs(index, null, null);
+  }, [index, registerRefs]);
 
   return (
     <div
+      ref={outerRef}
       id={id}
-      className="w-full h-screen min-h-screen overflow-hidden flex items-center justify-center snap-start relative"
+      className="w-full h-screen min-h-screen overflow-hidden flex items-center justify-center snap-start relative pt-16 pb-20"
       style={{
         transformStyle: "preserve-3d",
-        pointerEvents: (isCurrentlyActive || Math.abs(progress) < 0.75) ? "auto" : "none",
       }}
     >
       <div
+        ref={innerRef}
         id={`scroll-inner-${id}`}
-        className="w-full max-h-[82vh] sm:max-h-[85vh] lg:max-h-[88vh] overflow-y-auto thin-scrollbar flex flex-col items-center justify-start transform-gpu select-text py-2 sm:py-4 px-4 sm:px-6 scroll-smooth"
+        className="w-full max-h-full overflow-y-auto thin-scrollbar flex flex-col items-center justify-start transform-gpu select-text py-2 sm:py-4 px-4 sm:px-6 xl:pl-32 xl:pr-10 pb-8"
         style={{
-          transform: `perspective(1600px) rotateY(${rotateY}deg) translate3d(${translateX}px, ${translateY}px, ${translateZ}px) scale(${scale})`,
-          opacity: isFarHidden ? 0 : opacity,
           transformStyle: "preserve-3d",
           willChange: "transform, opacity",
-          transition: "opacity 300ms cubic-bezier(0.25, 1, 0.5, 1)",
         }}
       >
         {children}
@@ -69,11 +51,10 @@ function HelicalSection({ children, id, index, scrollY }: HelicalSectionProps) {
       {id !== "contact" && (
         <button
           onClick={() => {
-            const innerSection = document.getElementById(`scroll-inner-${id}`);
+            const innerSection = innerRef.current;
             if (innerSection) {
               const currentInnerScroll = innerSection.scrollTop;
               const maxInnerScroll = innerSection.scrollHeight - innerSection.clientHeight;
-              // If there's content remaining to scroll down below (at least 20px of distance)
               if (currentInnerScroll < maxInnerScroll - 20) {
                 innerSection.scrollBy({ top: innerSection.clientHeight * 0.65, behavior: "smooth" });
                 return;
@@ -83,16 +64,10 @@ function HelicalSection({ children, id, index, scrollY }: HelicalSectionProps) {
             const container = document.querySelector(".scroll-container");
             if (container) {
               const liveVh = container.clientHeight || window.innerHeight || 800;
-              const targetTop = (index + 1) * liveVh;
-              container.scrollTo({ top: targetTop, behavior: "smooth" });
-            } else {
-              const nextSections = ["about", "skills", "interests", "projects", "workflow", "contact"];
-              const nextId = nextSections[index];
-              const el = document.getElementById(nextId);
-              if (el) el.scrollIntoView({ behavior: "smooth" });
+              container.scrollTo({ top: (index + 1) * liveVh, behavior: "smooth" });
             }
           }}
-          className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-[9px] font-mono tracking-widest text-[#999999]/85 hover:text-blue-400 cursor-pointer group transition-all duration-300 z-[120] pointer-events-auto select-none"
+          className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-[9px] font-mono tracking-widest text-[#999999]/85 hover:text-blue-400 cursor-pointer group transition-colors duration-200 z-[120] pointer-events-auto select-none"
         >
           <span className="opacity-60 group-hover:opacity-100 transition-opacity">SCROLL DOWN</span>
           <svg className="w-3.5 h-3.5 animate-bounce text-blue-500/80 group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,51 +80,105 @@ function HelicalSection({ children, id, index, scrollY }: HelicalSectionProps) {
 }
 
 export default function App() {
-  const currentLang = "en";
+  const [currentLang, setCurrentLang] = useState<"en" | "te">("en");
   const [activeCategory, setActiveCategory] = useState<string>("mobile");
   const [activeProjectIndex, setActiveProjectIndex] = useState<number>(0);
   const [activeSection, setActiveSection] = useState<string>("");
-
-  const [scrollY, setScrollY] = useState(0);
-  const targetScrollYRef = useRef(0);
-  const currentScrollYRef = useRef(0);
-  const [interpolatedScrollY, setInterpolatedScrollY] = useState(0);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [snapCount, setSnapCount] = useState(0);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Precise snapping stop detection (combines high-fidelity scrollend and custom debounce fallbacks)
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const targetScrollYRef = useRef(0);
+  const currentScrollYRef = useRef(0);
+  const scrollVelocityRef = useRef(0);
+  const activeStepRef = useRef(0);
+  const vhRef = useRef(800);
+
+  const sectionOuterRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const sectionInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const registerRefs = React.useCallback(
+    (index: number, outer: HTMLDivElement | null, inner: HTMLDivElement | null) => {
+      sectionOuterRefs.current[index] = outer;
+      sectionInnerRefs.current[index] = inner;
+    },
+    []
+  );
+
+  // Apply 3D helical transform directly on DOM nodes (zero React re-renders per frame)
+  const applySectionTransforms = React.useCallback((scrollPos: number) => {
+    const vh = vhRef.current || 800;
+    const activeIdx = Math.round(scrollPos / vh);
+
+    for (let i = 0; i < sectionInnerRefs.current.length; i++) {
+      const inner = sectionInnerRefs.current[i];
+      const outer = sectionOuterRefs.current[i];
+      if (!inner || !outer) continue;
+
+      const progress = (scrollPos - i * vh) / vh;
+      const absProgress = Math.abs(progress);
+
+      if (absProgress > 1.05) {
+        if (inner.style.opacity !== "0") {
+          inner.style.opacity = "0";
+        }
+        if (outer.style.pointerEvents !== "none") {
+          outer.style.pointerEvents = "none";
+        }
+        continue;
+      }
+
+      const rotateY = progress * -52;
+      const translateZ = -absProgress * 460;
+      const translateX = Math.sin(progress * Math.PI) * -120;
+      const translateY = progress * -120;
+      const scale = 1 - Math.min(0.18, absProgress * 0.18);
+      const opacity = Math.max(0, 1 - absProgress * 1.15);
+
+      inner.style.transform = `perspective(1600px) rotateY(${rotateY.toFixed(2)}deg) translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+      inner.style.opacity = opacity.toFixed(3);
+      outer.style.pointerEvents = activeIdx === i || absProgress < 0.7 ? "auto" : "none";
+    }
+  }, []);
+
+  // Keep viewport height cached on resize
+  useEffect(() => {
+    const updateVh = () => {
+      vhRef.current = scrollContainerRef.current?.clientHeight || window.innerHeight || 800;
+      applySectionTransforms(currentScrollYRef.current);
+    };
+    updateVh();
+    window.addEventListener("resize", updateVh, { passive: true });
+    return () => window.removeEventListener("resize", updateVh);
+  }, [applySectionTransforms]);
+
+  // Snap stop detection
   useEffect(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
 
-    let timeoutId: any = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
     let isScrollingActive = false;
 
     const checkAndTriggerSnap = () => {
       if (!isScrollingActive) return;
       isScrollingActive = false;
-
+      const vh = vhRef.current || 800;
       const scrollPos = container.scrollTop;
-      const vh = window.innerHeight || 800;
       const stepIndex = Math.round(scrollPos / vh);
-      const distance = Math.abs(scrollPos - stepIndex * vh);
-
-      if (distance < 15) {
-        setSnapCount(prev => prev + 1);
+      if (Math.abs(scrollPos - stepIndex * vh) < 15) {
+        setSnapCount((prev) => prev + 1);
       }
     };
 
     const handleScrollEvent = () => {
       isScrollingActive = true;
       if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        checkAndTriggerSnap();
-      }, 120);
+      timeoutId = setTimeout(checkAndTriggerSnap, 110);
     };
 
     const handleScrollEnd = () => {
-      isScrollingActive = true; // force active to guarantee triggering on scrollend
+      isScrollingActive = true;
       if (timeoutId) clearTimeout(timeoutId);
       checkAndTriggerSnap();
     };
@@ -164,211 +193,190 @@ export default function App() {
     };
   }, []);
 
-  // High performance frame-independent spring interpolation loop
+  // Single frame-rate-independent interpolation loop driving DOM transforms directly (works smoothly at 60/120/144Hz)
   useEffect(() => {
-    let animId: number;
+    let animId = 0;
     let lastTime = performance.now();
-    
-    const updateInterpolation = (now: number) => {
-      animId = requestAnimationFrame(updateInterpolation);
-      
-      const deltaTime = Math.min(32, now - lastTime) / 1000; // Cap to avoid speed runaways
+
+    const tick = (now: number) => {
+      animId = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
-      
+
       const target = targetScrollYRef.current;
       const current = currentScrollYRef.current;
       const diff = target - current;
-      
-      if (Math.abs(diff) > 0.04) {
-        const speed = 5.2; // Softer spring stiffness factor for silky-smooth luxury slide feel
-        currentScrollYRef.current += diff * (1 - Math.exp(-speed * deltaTime));
-        setInterpolatedScrollY(currentScrollYRef.current);
-      } else if (current !== target) {
-        currentScrollYRef.current = target;
-        setInterpolatedScrollY(target);
+
+      if (Math.abs(diff) > 0.1) {
+        // Snappy exponential damping (~16s^-1): responsive without floaty lag
+        const factor = 1 - Math.exp(-16 * dt);
+        const next = current + diff * factor;
+        scrollVelocityRef.current = Math.abs(next - current) / dt;
+        currentScrollYRef.current = next;
+        applySectionTransforms(next);
+      } else {
+        scrollVelocityRef.current = 0;
+        if (current !== target) {
+          currentScrollYRef.current = target;
+          applySectionTransforms(target);
+        }
       }
     };
-    
-    animId = requestAnimationFrame(updateInterpolation);
+
+    applySectionTransforms(currentScrollYRef.current);
+    animId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [applySectionTransforms]);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const scrollPosition = e.currentTarget.scrollTop;
-    targetScrollYRef.current = scrollPosition; // Update physics target
-    setScrollY(scrollPosition); // Keep real scroll ratio
-    
-    const vh = window.innerHeight || 800;
+    targetScrollYRef.current = scrollPosition;
+
+    const vh = vhRef.current || 800;
     const currentStep = Math.round(scrollPosition / vh);
-    if (currentStep !== activeStepIndex) {
+    if (currentStep !== activeStepRef.current) {
+      activeStepRef.current = currentStep;
       setActiveStepIndex(currentStep);
     }
   };
 
   useEffect(() => {
     const sectionIds = ["landing", "about", "skills", "interests", "projects", "projects", "workflow", "contact"];
-    const id = sectionIds[activeStepIndex];
-    if (id === "landing") {
-      setActiveSection("");
-    } else {
-      setActiveSection(id);
+    const id = sectionIds[activeStepIndex] ?? "landing";
+    setActiveSection(id === "landing" ? "" : id);
+    if (activeStepIndex === 4) {
+      setActiveProjectIndex(0);
+    } else if (activeStepIndex === 5) {
+      setActiveProjectIndex(1);
     }
   }, [activeStepIndex]);
 
   const helicalSteps = [
-    { titleEn: "About", id: "about", index: 1 },
-    { titleEn: "Skills", id: "skills", index: 2 },
-    { titleEn: "Interests", id: "interests", index: 3 },
-    { titleEn: "Projects", id: "projects", index: 4 },
-    { titleEn: "Workflow", id: "workflow", index: 6 },
+    { titleEn: "About", titleTe: "గురించి", id: "about", index: 1 },
+    { titleEn: "Skills", titleTe: "నైపుణ్యాలు", id: "skills", index: 2 },
+    { titleEn: "Interests", titleTe: "ఆసక్తులు", id: "interests", index: 3 },
+    { titleEn: "Projects", titleTe: "ప్రాజెక్ట్‌లు", id: "projects", index: 4 },
+    { titleEn: "Workflow", titleTe: "వర్క్‌ఫ్లో", id: "workflow", index: 6 },
   ];
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-[#040404] text-[#E0E0E0] selection:bg-blue-500/20 selection:text-blue-300">
-      
-      {/* Cinematic Custom Magnetic Cursor */}
       <CustomCursor />
-      
+
       {/* Background Lighting & Atmosphere */}
       <div className="absolute inset-x-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[40%] rounded-full bg-blue-900/10 blur-[120px]" />
         <div className="absolute bottom-[20%] right-[-10%] w-[60%] h-[50%] rounded-full bg-blue-500/5 blur-[120px]" />
-        {/* The Invisible Axis (Subtle visual hint of central 3D cylinder) */}
         <div className="absolute left-1/2 top-0 w-px h-full bg-gradient-to-b from-transparent via-blue-500/15 to-transparent" />
       </div>
 
-      {/* Absolute fixed 3D Projection & Water Ripple canvas backdrop */}
+      {/* Fixed 3D Projection & Wave canvas backdrop (reads scroll refs directly, never restarts on scroll) */}
       <div className="fixed inset-0 w-full h-full z-0 pointer-events-none">
-        <CanvasScene 
-          activeCategory={activeCategory} 
-          activeProjectIndex={activeProjectIndex}
-          runtimeLanguage={currentLang}
+        <CanvasScene
           activeStepIndex={activeStepIndex}
-          scrollY={interpolatedScrollY}
+          scrollYRef={currentScrollYRef}
+          scrollVelocityRef={scrollVelocityRef}
+          scrollContainerRef={scrollContainerRef}
           snapCount={snapCount}
         />
       </div>
 
-      {/* Global Navigation Header (Floating Glass) */}
-      <Navigation 
-        currentLang={currentLang} 
+      <Navigation
+        currentLang={currentLang}
+        setCurrentLang={setCurrentLang}
         activeSection={activeSection}
       />
 
-      {/* 3D Helical Navigation sidebar on left hand side (Desktop) */}
-      <div className="hidden lg:flex fixed left-12 top-1/2 -translate-y-1/2 w-32 h-[350px] z-30 flex-col items-center justify-between pointer-events-auto">
-        {/* Central glowing thread representing the Pole */}
-        <div className="absolute top-0 bottom-0 w-[2px] bg-gradient-to-b from-blue-500/0 via-blue-500/30 to-blue-500/0" />
-        
+      {/* Side section rail (Desktop) */}
+      <div className="hidden xl:flex fixed left-4 top-1/2 -translate-y-1/2 w-24 h-[340px] z-30 flex-col items-center justify-between pointer-events-auto">
+        <div className="absolute top-0 bottom-0 w-px bg-gradient-to-b from-blue-500/0 via-blue-500/25 to-blue-500/0" />
         {helicalSteps.map((step) => {
-          const isActive = activeStepIndex === step.index || (step.id === "projects" && (activeStepIndex === 4 || activeStepIndex === 5));
-          const vh = window.innerHeight || 800;
-          const currentTargetIndex = (step.id === "projects" && activeStepIndex === 5) ? 5 : step.index;
-          const progress = (interpolatedScrollY - (currentTargetIndex * vh)) / vh;
-          const ribbonAngle = progress * -80; // matching rotation
-          
+          const isActive =
+            activeStepIndex === step.index ||
+            (step.id === "projects" && (activeStepIndex === 4 || activeStepIndex === 5));
+
           return (
             <button
               key={step.id}
               onClick={() => {
-                const container = document.querySelector(".scroll-container");
+                const container = scrollContainerRef.current;
                 if (container) {
-                  const vh = container.clientHeight || window.innerHeight || 800;
+                  const vh = vhRef.current || window.innerHeight || 800;
                   container.scrollTo({ top: step.index * vh, behavior: "smooth" });
-                } else {
-                  const el = document.getElementById(step.id);
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
                 }
               }}
-              className="group relative w-full h-12 flex items-center justify-center transition-all duration-300 cursor-pointer"
-              style={{
-                perspective: "500px",
-                transformStyle: "preserve-3d",
-              }}
+              className="group relative w-full h-11 flex items-center justify-center cursor-pointer"
             >
               <div
-                className={`py-1.5 px-3 border text-[9px] font-mono uppercase tracking-widest text-center shadow-lg shadow-black/60 transition-all duration-300 select-none rounded ${
+                className={`py-1.5 px-2.5 border text-[9px] text-center shadow-lg shadow-black/60 transition-colors duration-200 select-none rounded whitespace-nowrap ${
+                  currentLang === "te" ? "font-sans tracking-normal" : "font-mono uppercase tracking-wider"
+                } ${
                   isActive
-                    ? "bg-blue-600/20 border-blue-500 text-blue-300 font-bold scale-110 shadow-blue-500/10"
-                    : "bg-[#0b0c10]/95 border-white/5 text-neutral-400 group-hover:border-blue-500/40 group-hover:text-blue-400"
+                    ? "bg-blue-600/20 border-blue-500/80 text-blue-300 font-semibold scale-105 shadow-blue-500/10"
+                    : "bg-[#0b0c10]/90 border-white/10 text-neutral-400 group-hover:border-blue-500/40 group-hover:text-blue-300"
                 }`}
-                style={{
-                  transform: `rotateY(${ribbonAngle}deg) translateZ(20px)`,
-                  transformStyle: "preserve-3d",
-                  backfaceVisibility: "visible",
-                }}
               >
-                {step.titleEn}
+                {currentLang === "en" ? step.titleEn : step.titleTe}
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Master snap scrolling container */}
+      {/* Master snap scrolling container (no CSS scroll-smooth fighting trackpad/wheel) */}
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="scroll-container w-full h-full overflow-y-auto scroll-smooth snap-y snap-mandatory relative z-10 select-none pb-0"
+        className="scroll-container w-full h-full overflow-y-auto snap-y snap-mandatory relative z-10 select-none pb-0"
         style={{
           perspective: "1600px",
           transformStyle: "preserve-3d",
         }}
       >
-        
-        {/* Step 0: Landing cinematic Reveal screen */}
-        <HelicalSection id="landing" index={0} scrollY={interpolatedScrollY}>
+        <HelicalSection id="landing" index={0} registerRefs={registerRefs}>
           <LandingSection currentLang={currentLang} />
         </HelicalSection>
 
-        {/* Step 1: About biography section */}
-        <HelicalSection id="about" index={1} scrollY={interpolatedScrollY}>
+        <HelicalSection id="about" index={1} registerRefs={registerRefs}>
           <AboutSection currentLang={currentLang} />
         </HelicalSection>
 
-        {/* Step 2: Technical skills galaxy */}
-        <HelicalSection id="skills" index={2} scrollY={interpolatedScrollY}>
-          <TechnicalSection 
-            currentLang={currentLang} 
-            activeCategory={activeCategory} 
-            setActiveCategory={setActiveCategory} 
+        <HelicalSection id="skills" index={2} registerRefs={registerRefs}>
+          <TechnicalSection
+            currentLang={currentLang}
+            activeCategory={activeCategory}
+            setActiveCategory={setActiveCategory}
           />
         </HelicalSection>
 
-        {/* Step 3: Creative interests */}
-        <HelicalSection id="interests" index={3} scrollY={interpolatedScrollY}>
+        <HelicalSection id="interests" index={3} registerRefs={registerRefs}>
           <InterestsSection currentLang={currentLang} />
         </HelicalSection>
 
-        {/* Step 4: First engineering showcase project */}
-        <HelicalSection id="projects" index={4} scrollY={interpolatedScrollY}>
-          <ProjectShowcase 
-            currentLang={currentLang} 
-            activeProjectIndex={0} 
-            setActiveProjectIndex={setActiveProjectIndex} 
+        <HelicalSection id="projects" index={4} registerRefs={registerRefs}>
+          <ProjectShowcase
+            currentLang={currentLang}
+            activeProjectIndex={0}
+            setActiveProjectIndex={setActiveProjectIndex}
           />
         </HelicalSection>
 
-        {/* Step 5: Second engineering showcase project */}
-        <HelicalSection id="projects-2" index={5} scrollY={interpolatedScrollY}>
-          <ProjectShowcase 
-            currentLang={currentLang} 
-            activeProjectIndex={1} 
-            setActiveProjectIndex={setActiveProjectIndex} 
+        <HelicalSection id="projects-2" index={5} registerRefs={registerRefs}>
+          <ProjectShowcase
+            currentLang={currentLang}
+            activeProjectIndex={1}
+            setActiveProjectIndex={setActiveProjectIndex}
           />
         </HelicalSection>
 
-        {/* Step 6: Procedural checklist workflows */}
-        <HelicalSection id="workflow" index={6} scrollY={interpolatedScrollY}>
+        <HelicalSection id="workflow" index={6} registerRefs={registerRefs}>
           <WorkflowSection currentLang={currentLang} />
         </HelicalSection>
 
-        {/* Step 7: Network contact terminals */}
-        <HelicalSection id="contact" index={7} scrollY={interpolatedScrollY}>
+        <HelicalSection id="contact" index={7} registerRefs={registerRefs}>
           <ContactSection currentLang={currentLang} />
         </HelicalSection>
 
-        {/* Unified clean footer sitting natively inside scrolling container at the very bottom */}
         <footer className="w-full border-t border-white/[0.04] bg-[#020202]/95 py-12 px-6 text-center text-xs text-neutral-500 font-mono snap-start select-text">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
@@ -376,15 +384,13 @@ export default function App() {
               <span>HARSHA PRANAY © {new Date().getFullYear()}</span>
             </div>
             <span className="text-[10px] text-neutral-600 uppercase tracking-widest">
-              {currentLang === "en" 
-                ? "All rights reserved. Immersive spatial graphics optimized for 60fps." 
-                : "అన్ని హక్కులూ సబ్‌స్క్రైబ్డ్. గరిష్ట వేగం సాఫ్ట్‌వేర్ అభివృద్ధి."}
+              {currentLang === "en"
+                ? "All rights reserved. Built with React, TypeScript, Vite & Tailwind CSS."
+                : "అన్ని హక్కులూ ప్రత్యేకించబడినవి. React, TypeScript, Vite & Tailwind CSS తో నిర్మించబడింది."}
             </span>
           </div>
         </footer>
-
       </div>
-
     </div>
   );
 }

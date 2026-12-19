@@ -12,36 +12,36 @@ interface TechnicalSectionProps {
 
 const RADAR_DATASETS: Record<string, { subject: string; value: number }[]> = {
   mobile: [
-    { subject: "React Native", value: 95 },
-    { subject: "Expo Ecosystem", value: 90 },
-    { subject: "Expo Router", value: 85 },
-    { subject: "EAS Pipelines", value: 80 },
-    { subject: "Android SDK", value: 92 },
-    { subject: "Performance", value: 88 }
+    { subject: "React Native", value: 90 },
+    { subject: "Expo", value: 90 },
+    { subject: "RN Web", value: 85 },
+    { subject: "Navigation", value: 85 },
+    { subject: "Safe Areas", value: 85 },
+    { subject: "EAS Build", value: 75 }
   ],
   backend: [
-    { subject: "Firebase Auth", value: 92 },
-    { subject: "Firestore DB", value: 95 },
-    { subject: "Realtime DB", value: 88 },
-    { subject: "Security Rules", value: 90 },
-    { subject: "API Proxy", value: 85 },
-    { subject: "Offline Sync", value: 87 }
+    { subject: "Firebase Auth", value: 85 },
+    { subject: "Firestore", value: 90 },
+    { subject: "AsyncStorage", value: 80 },
+    { subject: "Data Modeling", value: 85 },
+    { subject: "Key Migration", value: 85 },
+    { subject: "Rules Setup", value: 80 }
   ],
   workflow: [
-    { subject: "TypeScript", value: 96 },
-    { subject: "Git Versioning", value: 90 },
-    { subject: "APK Compilation", value: 92 },
-    { subject: "OTA Deploy", value: 88 },
-    { subject: "JavaScript", value: 94 },
-    { subject: "Build Speed", value: 85 }
+    { subject: "TypeScript", value: 85 },
+    { subject: "JavaScript", value: 90 },
+    { subject: "React / Vite", value: 85 },
+    { subject: "Tailwind CSS", value: 85 },
+    { subject: "Git / GitHub", value: 85 },
+    { subject: "GH Actions", value: 80 }
   ],
   localization: [
-    { subject: "Runtime i18n", value: 98 },
-    { subject: "Telugu UX", value: 95 },
-    { subject: "Regional Opt", value: 90 },
-    { subject: "Font Scaling", value: 85 },
-    { subject: "L10n Schema", value: 88 },
-    { subject: "Layout Control", value: 92 }
+    { subject: "Runtime i18n", value: 85 },
+    { subject: "English UI", value: 90 },
+    { subject: "Telugu UI", value: 85 },
+    { subject: "Font Scaling", value: 80 },
+    { subject: "Text Wrap", value: 80 },
+    { subject: "Dict Schema", value: 85 }
   ]
 };
 
@@ -140,7 +140,7 @@ export default function TechnicalSection({ currentLang, activeCategory, setActiv
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
               {/* Left Column: Stack/Tags list of skills */}
               <div className="md:col-span-7 flex flex-col gap-3">
-                <span className="text-[10px] font-mono text-neutral-450 uppercase tracking-widest block opacity-70">
+                <span className="text-[10px] font-mono text-neutral-400 uppercase tracking-widest block opacity-70">
                   {currentLang === "en" ? "CORE MODULES & ENGINE TOOLS" : "ప్రధాన మాడ్యూల్స్ & సాధనాలు"}
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -168,7 +168,7 @@ export default function TechnicalSection({ currentLang, activeCategory, setActiv
               <div className="md:col-span-5 w-full h-[220px] flex items-center justify-center relative bg-white/[0.01] border border-white/[0.05] rounded-2xl p-2 select-none">
                 <div className="absolute inset-0 bg-radial from-blue-500/5 to-transparent pointer-events-none opacity-40 animate-glow-pulse" />
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="70%" data={chartData}>
+                  <RadarChart cx="50%" cy="50%" outerRadius="56%" margin={{ top: 10, right: 26, bottom: 10, left: 26 }} data={chartData}>
                     <PolarGrid stroke="rgba(255, 255, 255, 0.08)" gridType="polygon" />
                     <PolarAngleAxis 
                       dataKey="subject" 
@@ -196,8 +196,8 @@ export default function TechnicalSection({ currentLang, activeCategory, setActiv
               <HelpCircle className="w-3.5 h-3.5 text-blue-500/50" />
               <span>
                 {currentLang === "en" 
-                  ? "Connected dynamically with the surrounding 3D orbital galaxy model." 
-                  : "చుట్టుపక్కల 3D కక్ష్య గెలాక్సీ మోడల్‌తో డైనమిక్‌గా అనుసంధానించబడింది."}
+                  ? "Relative focus areas across active projects (not objective benchmark scores)." 
+                  : "ప్రస్తుత ప్రాజెక్ట్‌లలోని ప్రధాన దృష్టి విభాగాలు (బెంచ్‌మార్క్ స్కోర్లు కావు)."}
               </span>
             </div>
           </div>

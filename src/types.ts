@@ -8,6 +8,9 @@ export interface Project {
   challenges: string[];
   technologies: string[];
   accentColor: string;
+  status?: string;
+  liveUrl?: string;
+  repoUrl?: string;
   imageUrl?: string;
 }
 

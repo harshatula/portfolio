@@ -12,23 +12,23 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
   const highlights = [
     {
       icon: Smartphone,
-      title: currentLang === "en" ? "Native Craftsmanship" : "స్థానిక ఆండ్రాయిడ్ క్రాఫ్ట్",
-      desc: currentLang === "en" ? "Precision control over hardware cutouts, sensor integrations, and mobile render cycles." : "హార్డ్‌వేర్ కటౌట్‌లు, సెన్సార్ ఇంటిగ్రేషన్‌లు మరియు మొబైల్ రెండర్ సైకిల్స్‌పై ఖచ్చితమైన నియంత్రణ."
+      title: currentLang === "en" ? "Cross-Platform Mobile" : "క్రాస్-ప్లాట్‌ఫారమ్ మొబైల్",
+      desc: currentLang === "en" ? "Expo and React Native apps designed for safe areas, mobile gestures, and web parity." : "సేఫ్ ఏరియాలు, మొబైల్ జెస్చర్స్ మరియు వెబ్ అనుకూలతతో Expo, React Native యాప్‌లు."
     },
     {
       icon: Shield,
-      title: currentLang === "en" ? "Architectural Rigor" : "బలమైన నిర్మాణం",
-      desc: currentLang === "en" ? "Scaling application architectures on robust SQLite databases and secure Firestore logic." : "SQLite డేటాబేస్ మరియు సురక్షితమైన ఫైర్‌స్టోర్ లాజిక్‌తో అప్లికేషన్ ఆర్కిటెక్చర్‌లను స్కేలింగ్ చేయడం."
+      title: currentLang === "en" ? "Structured Cloud Data" : "నిర్మాణాత్మక క్లౌడ్ డేటా",
+      desc: currentLang === "en" ? "Per-user Firebase Auth, Cloud Firestore sync, key migrations, and safe document updates." : "Firebase Auth, Cloud Firestore సింక్, కీ మైగ్రేషన్‌లు మరియు సురక్షిత డేటా అప్‌డేట్‌లు."
     },
     {
       icon: Languages,
-      title: currentLang === "en" ? "Regional Adaptation" : "స్థానిక అనుకూలత (i18n)",
-      desc: currentLang === "en" ? "Deep experience with RTL layouts, language switches, and Telugu localization." : "ఆండ్రాయిడ్/ఐఓఎస్‌లో తెలుగు సబ్-లేఅవుట్‌లు మరియు అనువాదాల ఆప్టిమైజేషన్."
+      title: currentLang === "en" ? "Bilingual Interfaces" : "ద్విభాషా ఇంటర్‌ఫేస్‌లు (i18n)",
+      desc: currentLang === "en" ? "Runtime English and Telugu switching with clean typography and layout wrapping." : "స్పష్టమైన టైపోగ్రఫీ మరియు లేఅవుట్‌లతో రన్‌టైమ్ ఇంగ్లీష్ మరియు తెలుగు మార్పిడి."
     },
     {
       icon: Sparkles,
-      title: currentLang === "en" ? "Motion Design" : "ద్రవ చలనం మరియు యానిమేషన్స్",
-      desc: currentLang === "en" ? "Engineering fluid, organic spring-physics based layouts that make apps feel alive." : "యాప్‌లను ఎంతో ఆహ్లాదకరంగా మార్చే భౌతిక స్ప్రింగ్-ఫిజిక్స్ ఆధారిత యానిమేషన్స్."
+      title: currentLang === "en" ? "Purposeful Motion" : "స్పష్టమైన చలనం & యానిమేషన్స్",
+      desc: currentLang === "en" ? "Restrained spring transitions and instant state feedback that keep data screens clear." : "డేటా స్క్రీన్‌లను స్పష్టంగా ఉంచే స్ప్రింగ్ ట్రాన్సిషన్స్ మరియు తక్షణ స్థితి ఫీడ్‌బ్యాక్."
     }
   ];
 
@@ -72,7 +72,7 @@ export default function AboutSection({ currentLang }: AboutSectionProps) {
 
               <div>
                 <span className="text-[10px] uppercase font-mono text-neutral-400 block mb-1">
-                  {currentLang === "en" ? "Email Host" : "ఈమెయిల్"}
+                  {currentLang === "en" ? "Email" : "ఈమెయిల్"}
                 </span>
                 <span className="text-xs sm:text-sm text-neutral-400 font-mono">harshapranaytula@gmail.com</span>
               </div>

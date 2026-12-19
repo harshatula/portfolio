@@ -1,20 +1,93 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Harsha Pranay — Portfolio
 
-# Run and deploy your AI Studio app
+An interactive portfolio for **Harsha Pranay** showcasing cross-platform mobile and web projects, technical tooling, design principles, and development workflow, built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS**.
 
-This contains everything you need to run your app locally.
+**Live Site:** [https://potfolio-one-phi.vercel.app](https://potfolio-one-phi.vercel.app)
 
-View your app in AI Studio: https://ai.studio/apps/4e59a6ff-7bcc-4932-9820-c92fdf1dc40f
+---
+
+## Highlights
+
+- **Interactive 3D-Inspired Layout:** Snap-scrolling sections with perspective transitions, a custom canvas backdrop (`CanvasScene`), and a desktop helical side rail alongside the top navigation bar.
+- **Bilingual English / Telugu (`EN | తె`) Toggle:** Runtime language switch in the header wired across navigation, hero, about, skills, design & craft, projects, workflow, contact, and footer copy.
+- **Selected Projects with Interactive Previews:**
+  - **Attendance Tracker (Attendify)** — Live cross-platform Expo + React Native Web + Firebase app ([Live Web App](https://harshatula.github.io/Attendance-Tracker/) · [Source Code](https://github.com/harshatula/Attendance-Tracker)), paired with an interactive preview using the app's real `Class (×1)` / `Lab (×2)` weighting, safe-bunk, and classes-needed formulas.
+  - **ARTS — Advanced Rail Routing And Tracking System** — Private, in-development railway routing and tracking project, paired with a clearly labeled illustrative route and seat-state concept demo.
+- **Skills & Workflow:** Categorized stack explorer with radar visualization (`recharts`) showing relative focus areas across active projects, plus an interactive 8-step development workflow timeline.
+- **Verified Contact Links:** Direct email (`harshapranaytula@gmail.com`) and GitHub (`@harshatula`). Unverified placeholder links and missing resume links are intentionally omitted.
+
+---
+
+## Tech Stack
+
+| Layer | Libraries / Tools |
+| --- | --- |
+| Framework | React `^19.0.1`, TypeScript `~5.8.2`, Vite `^6.2.3` |
+| Styling | Tailwind CSS `^4.1.14`, `@tailwindcss/vite` |
+| Animation & Icons | `motion` `^12.23.24`, `gsap` `^3.15.0`, `lucide-react` `^0.546.0` |
+| Visualization | `recharts` `^3.8.1`, HTML5 Canvas (`CanvasScene.tsx`) |
+| Hosting | Vercel |
+
+---
+
+## Project Structure
+
+```text
+potfolio/
+├── index.html                  # Document metadata and Google Fonts links
+├── metadata.json               # App name and description metadata
+├── src/
+│   ├── App.tsx                 # Snap-scroll layout, helical rail, lang state, footer
+│   ├── main.tsx                # React entry point
+│   ├── index.css               # Tailwind v4 theme tokens and custom styles
+│   ├── data.ts                 # Projects, skills, design interests, workflow steps
+│   ├── localization.ts         # English and Telugu runtime copy dictionary
+│   ├── types.ts                # Shared TypeScript interfaces
+│   └── components/
+│       ├── Navigation.tsx      # Sticky header with section nav and EN/తె toggle
+│       ├── LandingSection.tsx  # Hero intro and primary navigation/GitHub CTAs
+│       ├── AboutSection.tsx    # Profile summary, approach, and core highlights
+│       ├── TechnicalSection.tsx# Categorized stack tags and focus-area radar chart
+│       ├── InterestsSection.tsx# Design and UI engineering focus areas
+│       ├── ProjectShowcase.tsx # Project case studies and interactive device previews
+│       ├── WorkflowSection.tsx # Interactive 8-step development timeline
+│       ├── ContactSection.tsx  # Verified email and GitHub links
+│       ├── CanvasScene.tsx     # Background particle, helix, and wave canvas
+│       └── CustomCursor.tsx    # Magnetic pointer overlay for desktop devices
+├── package.json                # Scripts and dependencies
+├── tsconfig.json               # TypeScript compiler configuration
+└── vite.config.ts              # Vite + React + Tailwind configuration
+```
+
+---
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+### Prerequisites
 
+- **Node.js 20+** and **npm**
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+git clone https://github.com/harshatula/potfolio.git
+cd potfolio
+npm install
+npm run dev
+```
+
+No environment variables or API keys are required to run this portfolio.
+
+### Scripts
+
+| Command | Action |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server on port `3000` |
+| `npm run lint` | Run TypeScript type checking (`tsc --noEmit`) |
+| `npm run build` | Build production bundle into `dist/` |
+| `npm run preview` | Preview the production build locally |
+
+---
+
+## Notes
+
+- The repository keeps the original `potfolio` name to preserve the existing Vercel deployment URL (`https://potfolio-one-phi.vercel.app`).
+- To add a LinkedIn profile or resume later, add the verified URL to `src/components/ContactSection.tsx` (and optionally `src/components/LandingSection.tsx`, or host the PDF under `public/resume.pdf`).

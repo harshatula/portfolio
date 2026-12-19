@@ -1,6 +1,6 @@
 import { LOCALIZATION } from "../localization";
 import { motion } from "motion/react";
-import { ArrowDown, Smartphone, Briefcase, FileDown, Mail } from "lucide-react";
+import { Smartphone, Briefcase, Github, Mail } from "lucide-react";
 
 interface LandingSectionProps {
   currentLang: "en" | "te";
@@ -71,23 +71,35 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
           {t.role}
         </motion.div>
 
-        {/* Floating Huge display title with 3D projection feel */}
+        {/* Floating Huge display title (whole-string for Telugu so conjuncts stay intact) */}
         <motion.h1 
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="font-display font-extrabold tracking-tight text-5xl sm:text-7xl md:text-[84px] leading-[1.1] mb-6 text-white transform-gpu"
+          className={`font-display font-extrabold text-5xl sm:text-7xl md:text-[84px] leading-[1.1] mb-6 text-white transform-gpu ${
+            currentLang === "te" ? "tracking-normal" : "tracking-tight"
+          }`}
         >
-          {titleLetters.map((letter, idx) => (
-            <motion.span 
-              key={idx} 
+          {currentLang === "te" ? (
+            <motion.span
+              key="te-title"
               variants={letterVariants}
               className="inline-block"
-              style={{ transformStyle: "preserve-3d" }}
             >
-              {letter === " " ? "\u00A0" : letter}
+              {t.name}
             </motion.span>
-          ))}
+          ) : (
+            titleLetters.map((letter, idx) => (
+              <motion.span 
+                key={idx} 
+                variants={letterVariants}
+                className="inline-block"
+                style={{ transformStyle: "preserve-3d" }}
+              >
+                {letter === " " ? "\u00A0" : letter}
+              </motion.span>
+            ))
+          )}
         </motion.h1>
 
         {/* Dynamic description/tagline */}
@@ -95,7 +107,11 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
-          className="text-[11px] sm:text-xs text-white/50 font-mono tracking-[0.25em] max-w-xl mx-auto mb-12 uppercase leading-relaxed"
+          className={`text-[11px] sm:text-xs text-white/60 max-w-xl mx-auto mb-12 leading-relaxed ${
+            currentLang === "te"
+              ? "font-sans tracking-normal normal-case text-sm"
+              : "font-mono tracking-[0.2em] uppercase"
+          }`}
         >
           {t.tagline}
         </motion.p>
@@ -125,15 +141,15 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
             <span>{t.projectsBtn}</span>
           </button>
 
-          {/* Resume Button */}
+          {/* GitHub Button */}
           <a 
-            href="https://harshapranaytula.github.io/portfolio/resume.pdf" 
+            href="https://github.com/harshatula" 
             target="_blank" 
             rel="noopener noreferrer"
             className="group flex items-center gap-2.5 px-6 py-3.5 border border-white/10 bg-white/5 backdrop-blur-xl text-[10px] uppercase tracking-[0.2em] font-mono text-neutral-300 hover:text-white hover:bg-white/10 cursor-pointer transition-all duration-300"
           >
-            <FileDown className="w-3.5 h-3.5 text-neutral-400 group-hover:scale-110 transition-transform duration-300" />
-            <span>{t.resumeBtn}</span>
+            <Github className="w-3.5 h-3.5 text-neutral-400 group-hover:scale-110 transition-transform duration-300" />
+            <span>{t.githubBtn}</span>
           </a>
 
           {/* Contact Button */}
@@ -157,7 +173,7 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
         className="absolute bottom-16 flex flex-col items-center gap-4 z-20 cursor-pointer"
       >
         <div className="w-[1px] h-12 bg-gradient-to-b from-white/60 to-transparent"></div>
-        <span className="text-[8px] uppercase tracking-[0.5em] text-white/40">{t.scrollIndicator}</span>
+        <span className={`text-[8px] text-white/40 ${currentLang === "te" ? "font-sans tracking-normal" : "uppercase tracking-[0.5em]"}`}>{t.scrollIndicator}</span>
       </motion.div>
 
     </section>

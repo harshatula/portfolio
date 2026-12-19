@@ -4,11 +4,12 @@ import { Smartphone } from "lucide-react";
 
 interface NavigationProps {
   currentLang: "en" | "te";
+  setCurrentLang: (lang: "en" | "te") => void;
   activeSection: string;
 }
 
-export default function Navigation({ currentLang, activeSection }: NavigationProps) {
-  const t = LOCALIZATION["en"];
+export default function Navigation({ currentLang, setCurrentLang, activeSection }: NavigationProps) {
+  const t = LOCALIZATION[currentLang];
 
   const scrollIntoView = (id: string) => {
     const stepIndices: Record<string, number> = {
@@ -34,12 +35,12 @@ export default function Navigation({ currentLang, activeSection }: NavigationPro
   };
 
   const navItems = [
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
-    { id: "interests", label: "Interests" },
-    { id: "projects", label: "Projects" },
-    { id: "workflow", label: "Workflow" },
-    { id: "contact", label: "Contact" },
+    { id: "about", label: t.navAbout },
+    { id: "skills", label: t.navSkills },
+    { id: "interests", label: t.navInterests },
+    { id: "projects", label: t.navProjects },
+    { id: "workflow", label: t.navWorkflow },
+    { id: "contact", label: t.navContact },
   ];
 
   return (
@@ -78,7 +79,9 @@ export default function Navigation({ currentLang, activeSection }: NavigationPro
               <button
                 key={item.id}
                 onClick={() => scrollIntoView(item.id)}
-                className={`relative px-4 py-1.5 text-[10px] font-mono tracking-widest uppercase transition-colors duration-300 cursor-pointer ${
+                className={`relative px-4 py-1.5 text-[10px] transition-colors duration-300 cursor-pointer ${
+                  currentLang === "te" ? "font-sans tracking-normal text-[11px]" : "font-mono tracking-widest uppercase"
+                } ${
                   isActive ? "text-blue-400 font-bold text-glow" : "text-neutral-400 hover:text-neutral-200"
                 }`}
               >
@@ -98,8 +101,31 @@ export default function Navigation({ currentLang, activeSection }: NavigationPro
           })}
         </nav>
 
-        {/* Spacer to balance the layout centering */}
-        <div className="w-12 h-1 md:w-20"></div>
+        {/* Runtime Language Toggle (EN / TE) */}
+        <div
+          role="group"
+          aria-label="Language switch"
+          className="flex items-center gap-0.5 p-0.5 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-md"
+        >
+          {(["en", "te"] as const).map((lang) => {
+            const isActive = currentLang === lang;
+            return (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => setCurrentLang(lang)}
+                aria-pressed={isActive}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? "bg-blue-500/20 text-blue-300 border border-blue-500/40 font-semibold"
+                    : "text-neutral-400 hover:text-neutral-200 border border-transparent"
+                }`}
+              >
+                {lang === "en" ? "EN" : "తె"}
+              </button>
+            );
+          })}
+        </div>
 
       </div>
     </header>

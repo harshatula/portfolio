@@ -2,114 +2,135 @@ import { Project, SkillNode, CreativeInterest, WorkflowStep } from "./types";
 
 export const PROJECTS: Project[] = [
   {
-    id: "railrouting",
+    id: "attendance-tracker",
     number: "01",
-    title: "Advanced Rail Routing and Ticketing System",
-    subtitle: "Transit Networks, Route Optimization, and Secure Ticket Processing",
-    description: "A comprehensive transit platform engineered to manage complex rail infrastructure networks, compute optimal paths, and handle heavy parallel ticket purchase booking queues safely.",
+    title: "Attendance Tracker (Attendify)",
+    subtitle: "Cross-Platform Student Attendance App · Expo, React Native Web & Firebase",
+    description:
+      "A cross-platform student attendance tracker (branded Attendify on sign-in) built with Expo, React Native Web, and Cloud Firestore. Track daily classes and labs against a customizable target percentage, preview the impact before marking, and sync across devices.",
+    status: "Live · Public Repo",
+    liveUrl: "https://harshatula.github.io/Attendance-Tracker/",
+    repoUrl: "https://github.com/harshatula/Attendance-Tracker",
     highlights: [
-      "Algorithm / Routing: High-efficiency Dijkstra-based route finder computing shortest or fastest multi-transit lines instantly.",
-      "Database / Concurrency: Distributed lock handling and transaction validation to guarantee zero seat double-booking under extreme parallel booking peaks.",
-      "Payment / Ticketing Generation: Real-time generation of encrypted mobile QR tickets complete with authentic signed visual indicators.",
-      "User Interface Highlight: Interactive schematic multi-route rail overlay and live seat selection console inside the device emulator."
+      "Weighted Timetable Tracking: Counts Class (×1) and Lab (×2) slots while excluding Break and Activity periods, with live If Attend / If Bunk projections.",
+      "Safe & Critical Zone Planner: Shows safe bunks remaining above target or consecutive classes and estimated class days needed to recover.",
+      "Flexible Semester Controls: Includes subject swaps, per-class notes, Holiday Mode overrides, Saturday Mirrors, prior attendance % import, and Start Fresh reset.",
+      "Cloud Sync & Web Deployment: Per-user Firebase Auth and Firestore sync with local YYYY-MM-DD key migration, semester pruning, and GitHub Pages CI/CD."
     ],
     challenges: [
-      "Solving sub-millisecond Dijkstra path calculations across sprawling multi-station dense topological networks.",
-      "Coordinating Redis transaction rollbacks and locks to enforce database consistency under 15,000+ simultaneous requests.",
-      "Structuring unique secure QR codes with offline public key signatures that guard against ticket duplication."
+      "Migrating legacy ISO timestamp keys to local-timezone YYYY-MM-DD keys so attendance stays aligned across mobile devices and browsers.",
+      "Replacing top-level Firestore maps cleanly when undoing or deleting class marks so reverted entries are removed in the cloud.",
+      "Keeping the timetable, Saturday Mirrors, and Settings layouts responsive across Android, iOS Safari, and GitHub Pages subpath hosting."
     ],
-    technologies: ["React", "FastAPI Core", "PostgreSQL", "Redis Locks", "D3.js Topology", "WebSockets"],
-    accentColor: "rgba(59, 130, 246, 0.65)" // Electric Blue for system network
+    technologies: [
+      "Expo",
+      "React Native",
+      "React Native Web",
+      "React Navigation",
+      "Firebase Auth",
+      "Cloud Firestore"
+    ],
+    accentColor: "rgba(16, 185, 129, 0.65)"
   },
   {
-    id: "activityapp2",
+    id: "arts",
     number: "02",
-    title: "ActivityApp v2: Academic Attendance Suite",
-    subtitle: "Enterprise Student Metrics, Attendance Safeguards, & Localized PDF Ledgers",
-    description: "An enterprise mobile application designed to coordinate timetable logging, record precise student attendance, enforce threshold rules, and compile localized academic reports.",
+    title: "ARTS — Rail Routing & Tracking",
+    subtitle: "Advanced Rail Routing And Tracking System · Private Repository",
+    description:
+      "An ongoing railway routing and tracking project focused on modeling station connectivity, evaluating multi-stop route options, and designing clear passenger-facing tracking interfaces. The repository is kept private while core work continues.",
+    status: "Private · In Development",
     highlights: [
-      "Offline-First SQLite Cache: Automatically caches attendance locally when network coverage is lost and synchronizes seamlessly on reconnection.",
-      "75% Safe Threshold Guardian: Standard-compliant real-time automated safety alarms triggered if attendance drops below the critical 75% limit.",
-      "PDF Report Compiler: Packages dynamically generated charts and exports encrypted PDF sheets directly to storage on user demand.",
-      "Multi-Language Runtime: Integrated English and Telugu localized switch adjustments for seamless regional layout rendering."
+      "Connectivity-First Routing: Structuring route evaluation around verified railway station connections rather than fabricated schedules.",
+      "Tracking Experience: Designing clear station-to-station status timelines and journey overview layouts for mobile viewports.",
+      "Booking State Exploration: Prototyping seat selection and reservation state flows to handle conflicting selection attempts cleanly.",
+      "Interactive Concept Preview: Paired with an illustrative front-end corridor and lock-state simulator on this page."
     ],
     challenges: [
-      "Implementing custom cache reconciliation algorithms that merge offline writes with high-throughput Firestore queues.",
-      "Enforcing robust security rules to ensure secure and compliant access to student identity parameters.",
-      "Rendering dynamic pixel-perfect tables and graphics in generated documents without dragging app frame rates."
+      "Keeping station metadata and multi-hop routing logic grounded in accurate, verifiable rail connectivity.",
+      "Presenting complex route chains, intermediate stops, and status transitions clearly on compact screens.",
+      "Modeling seat-selection state transitions cleanly so concurrent requests cannot leave inconsistent booking states."
     ],
-    technologies: ["React Native", "Expo Router", "Firebase Auth", "Firestore DB", "SQLite", "TypeScript", "Runtime i18n"],
-    accentColor: "rgba(16, 185, 129, 0.65)" // Safe Emerald Green aura
+    technologies: [
+      "Graph Routing",
+      "Rail Connectivity",
+      "UI Prototyping"
+    ],
+    accentColor: "rgba(59, 130, 246, 0.65)"
   }
 ];
 
 export const SKILL_NODES: SkillNode[] = [
-  // Mobile Category
+  // Mobile & Cross-Platform
   { name: "React Native", category: "mobile", angle: 0, radius: 180, y: -40, size: 10, speed: 0.005 },
-  { name: "Expo Mobile", category: "mobile", angle: 1.2, radius: 190, y: -10, size: 9, speed: 0.006 },
-  { name: "Expo Router", category: "mobile", angle: 2.4, radius: 170, y: 30, size: 8, speed: 0.004 },
-  { name: "EAS Pipelines", category: "mobile", angle: 3.6, radius: 210, y: -60, size: 8, speed: 0.007 },
-  { name: "Android SDK", category: "mobile", angle: 4.8, radius: 190, y: 15, size: 10, speed: 0.005 },
-  
+  { name: "Expo", category: "mobile", angle: 1.2, radius: 190, y: -10, size: 9, speed: 0.006 },
+  { name: "React Navigation", category: "mobile", angle: 2.4, radius: 170, y: 30, size: 8, speed: 0.004 },
+  { name: "React Native Web", category: "mobile", angle: 3.6, radius: 210, y: -60, size: 8, speed: 0.007 },
+  { name: "Safe Area UI", category: "mobile", angle: 4.8, radius: 190, y: 15, size: 9, speed: 0.005 },
+
   // Backend & Cloud
   { name: "Firebase Auth", category: "backend", angle: 0.5, radius: 240, y: 80, size: 9, speed: -0.004 },
-  { name: "Firestore DB", category: "backend", angle: 1.8, radius: 250, y: -20, size: 10, speed: -0.005 },
-  { name: "Realtime DB", category: "backend", angle: 3.1, radius: 230, y: 40, size: 9, speed: -0.003 },
-  { name: "Secure DB Rules", category: "backend", angle: 4.4, radius: 260, y: -80, size: 8, speed: -0.006 },
-  
-  // Languages
-  { name: "TypeScript", category: "workflow", angle: 1.0, radius: 150, y: -120, size: 10, speed: 0.008 },
-  { name: "JavaScript", category: "workflow", angle: 2.2, radius: 160, y: 100, size: 9, speed: 0.007 },
-  
-  // Development Workflow
-  { name: "Git Versioning", category: "workflow", angle: 3.4, radius: 200, y: -100, size: 8, speed: -0.005 },
-  { name: "APK Compilation", category: "workflow", angle: 4.6, radius: 220, y: 110, size: 9, speed: 0.006 },
-  { name: "OTA Live Deploy", category: "workflow", angle: 5.8, radius: 210, y: -30, size: 8, speed: -0.004 },
-  
+  { name: "Cloud Firestore", category: "backend", angle: 1.8, radius: 250, y: -20, size: 10, speed: -0.005 },
+  { name: "AsyncStorage", category: "backend", angle: 3.1, radius: 230, y: 40, size: 8, speed: -0.003 },
+  { name: "Security Rules", category: "backend", angle: 4.4, radius: 260, y: -80, size: 8, speed: -0.006 },
+
+  // Web & Development Workflow
+  { name: "TypeScript", category: "workflow", angle: 0.9, radius: 150, y: -120, size: 10, speed: 0.008 },
+  { name: "JavaScript", category: "workflow", angle: 2.0, radius: 160, y: 100, size: 9, speed: 0.007 },
+  { name: "React & Vite", category: "workflow", angle: 3.0, radius: 195, y: -50, size: 9, speed: -0.004 },
+  { name: "Tailwind CSS", category: "workflow", angle: 4.0, radius: 205, y: 65, size: 8, speed: 0.005 },
+  { name: "Git & GitHub", category: "workflow", angle: 4.9, radius: 220, y: -90, size: 9, speed: 0.006 },
+  { name: "GitHub Actions", category: "workflow", angle: 5.7, radius: 210, y: -20, size: 8, speed: -0.004 },
+
   // Localization
   { name: "Runtime i18n", category: "localization", angle: 1.5, radius: 280, y: 60, size: 9, speed: 0.003 },
-  { name: "Telugu UX Setup", category: "localization", angle: 3.5, radius: 270, y: -70, size: 10, speed: -0.004 },
-  { name: "Regional Optimization", category: "localization", angle: 5.2, radius: 290, y: 20, size: 8, speed: 0.005 }
+  { name: "English & Telugu UI", category: "localization", angle: 3.5, radius: 270, y: -70, size: 10, speed: -0.004 },
+  { name: "Typography Scaling", category: "localization", angle: 5.2, radius: 290, y: 20, size: 8, speed: 0.005 }
 ];
 
 export const CREATIVE_INTERESTS: CreativeInterest[] = [
   {
-    title: "Hardware Adaptive Interfaces",
-    subtitle: "Orchestrating Physical Mechanics with Pixels",
-    description: "Form matches mechanical function. I focus on building dynamic experiences that treat device cutouts (pinholes, camera islands, sensor notches) as central UI engines, shifting layout flows dynamically based on device hardware state.",
-    details: ["Adaptive responsive safe areas", "Interactive Dynamic Island state listeners", "Notch-integrated contextual micro-overlays"],
+    title: "Device-Adaptive Interfaces",
+    subtitle: "Layouts That Respect Hardware Geometry",
+    description:
+      "Designing cross-platform screens that adapt cleanly to safe areas, notches, display cutouts, and varying mobile and desktop viewports.",
+    details: ["Safe-area insets", "Mobile & web parity", "Responsive breakpoints"],
     icon: "Smartphone",
     color: "#3B82F6"
   },
   {
-    title: "Glassmorphic Architecture",
-    subtitle: "Depth, Frosted Materials and Layered Interfaces",
-    description: "Creating premium digital spaces focused on layered physical depth. By implementing heavy backdrop filters, saturated colors, and dynamic light reflections, mobile apps feel luxurious, multi-tiered, and organized.",
-    details: ["Multi-layer composition trees", "Dynamic edge-highlight rendering", "Material saturation & contrast balances"],
+    title: "Layered Surface Design",
+    subtitle: "Hierarchy Through Contrast & Depth",
+    description:
+      "Building calm, high-contrast interfaces that rely on clear typography, restrained borders, and subtle depth instead of visual clutter.",
+    details: ["Subtle translucency", "Crisp hairline borders", "Balanced contrast"],
     icon: "Layers",
     color: "#FFFFFF"
   },
   {
-    title: "Organic Motion Design",
-    subtitle: "Fluid Transitions Driven by Physical Simulation",
-    description: "Interfaces shouldn't just warp; they should breathe. I engineer high-speed micro-interactions and transitions driven by physical springs, damping parameters, and velocity preservation, making touch inputs feel incredibly tactile.",
-    details: ["Interruptible gestures & spring loops", "Staggered compositional orchestrations", "Physics-driven visual momentum tracking"],
+    title: "Purposeful Motion",
+    subtitle: "Tactile Feedback & Spring Transitions",
+    description:
+      "Using spring transitions and subtle state cues so taps, navigation changes, and data updates feel responsive without distracting from the content.",
+    details: ["Spring navigation states", "State-change feedback", "Reduced visual noise"],
     icon: "Activity",
     color: "#10B981"
   },
   {
-    title: "Cinematic Digital Aesthetics",
-    subtitle: "Subtle Smoky Atmosphere & Atmospheric Storytelling",
-    description: "Capturing the dark mood of modern science fiction, gaming interfaces, and comic illustrations. Harnessing deep black canvases, red light smoke emitters, soft ambient glow, and high-spec lighting rigs to pull visitors into cohesive, expensive-feeling digital worlds.",
-    details: ["High-spec dark environments", "Chamber atmosphere glows & smoky effects", "Rich cyber-punk UI accent mechanics"],
+    title: "Dark-First Visual Systems",
+    subtitle: "Focused Low-Glare Environments",
+    description:
+      "Crafting dark interfaces accented sparingly with functional color—such as emerald for safe status and red for threshold alerts.",
+    details: ["Semantic accent colors", "Readable monospace data", "High-contrast themes"],
     icon: "Flame",
     color: "#EF4444"
   },
   {
-    title: "Experiential Storytelling",
-    subtitle: "Interactive Narratives Layered into UX flows",
-    description: "Translating application functions into memorable, educational narratives. I construct highly illustrative on-boarding animations, gamified visual accomplishments, and cute interactive stories that turn standard mobile tasking into a delightful process.",
-    details: ["Concept illustration translation", "Visual micro-victories and milestones", "Intuitive gamification heuristics"],
+    title: "Clear Interactive Previews",
+    subtitle: "Explaining Systems Through Direct Use",
+    description:
+      "Turning complex rules—like weighted attendance projections and route flows—into compact interactive views users can test immediately.",
+    details: ["Live state calculators", "Clear empty & error states", "Minimal onboarding friction"],
     icon: "BookOpen",
     color: "#F59E0B"
   }
@@ -117,74 +138,78 @@ export const CREATIVE_INTERESTS: CreativeInterest[] = [
 
 export const WORKFLOW_STEPS: WorkflowStep[] = [
   {
-    title: "Client Requirement Analysis",
-    subtitle: "Translating Needs to Epics",
-    description: "Extracting critical business logic, goals, and localization preferences into precise technical requirements.",
+    title: "Requirements & Scope",
+    subtitle: "Defining Real Constraints",
+    description:
+      "Mapping user workflows, core calculations, edge cases, and data boundaries before writing application code.",
     icon: "FileText"
   },
   {
-    title: "Comprehensive Planning",
-    subtitle: "Timeline & Technical Spec",
-    description: "Drafting complete UI mockups, scheduling component development priorities, and defining schema shapes.",
+    title: "UI & Data Modeling",
+    subtitle: "Structure Before Polish",
+    description:
+      "Sketching screen hierarchy, navigation stacks, and clean key structures (such as local YYYY-MM-DD schedule records).",
     icon: "Calendar"
   },
   {
-    title: "Scalable Architecture Design",
-    subtitle: "The Structural Backbone",
-    description: "Configuring robust state management libraries, offline SQLite frameworks, and navigation layouts.",
+    title: "Cross-Platform Architecture",
+    subtitle: "Shared Core, Platform-Aware Edges",
+    description:
+      "Building shared React Native / Expo components and context state while isolating native-only bridges safely for web builds.",
     icon: "Cpu"
   },
   {
-    title: "Cloud & Firebase Integration",
-    subtitle: "Secure Real-time Synchronization",
-    description: "Connecting Firestore, Auth rules, offline syncing mechanisms, and setting up high-performance database indexing.",
+    title: "Firebase Auth & Firestore",
+    subtitle: "Per-User Cloud Sync",
+    description:
+      "Connecting authentication persistence, user-scoped Firestore documents, clean map updates, and migration guards.",
     icon: "Cloud"
   },
   {
-    title: "Dynamic Runtime Localization",
-    subtitle: "Breaking Down Language Walls",
-    description: "Wiring up contextual state dictionaries (English, Telugu) and adjusting glyph measurements for regional layout sizing.",
+    title: "Runtime Localization",
+    subtitle: "English & Telugu Support",
+    description:
+      "Organizing structured translation dictionaries and checking font rendering and wrapping across English and Telugu text.",
     icon: "Languages"
   },
   {
-    title: "Continuous Verification & Testing",
-    subtitle: "Hardening Stability",
-    description: "Running rigorous unit, UI flow, and physical hardware device trials to verify peak 60fps performance.",
+    title: "Device & Web Verification",
+    subtitle: "Testing Real Viewports",
+    description:
+      "Verifying interactive flows, scroll behavior, type checks, production builds, and live deployed routes before sharing.",
     icon: "ShieldCheck"
   },
   {
-    title: "APK Compilation & Pipeline Automation",
-    subtitle: "EAS Build Procedures",
-    description: "Compiling optimized Android bundle files, running size audits, and structuring localized manifest configurations.",
+    title: "EAS Build Profiles",
+    subtitle: "Structured Mobile Releases",
+    description:
+      "Maintaining development, internal preview APK, and production build profiles through EAS configuration.",
     icon: "Hammer"
   },
   {
-    title: "Live OTA Deployment",
-    subtitle: "Instant Upgrades",
-    description: "Publishing localized packages directly to the Play Store or pushing instant Over-The-Air EAS updates to users.",
+    title: "Automated Web Deployment",
+    subtitle: "CI/CD Pipelines",
+    description:
+      "Shipping web exports automatically through GitHub Actions to GitHub Pages and Vercel on pushes to main.",
     icon: "Send"
   }
 ];
 
 export const APPROACH_PRINCIPLES = [
   {
-    title: "Agile Mobile Sprints",
-    desc: "Rapid incremental progress with persistent testing cycles to match immediate project revisions perfectly."
+    title: "Iterative Shipping",
+    desc: "Delivering small, working improvements backed by real checks rather than oversized rewrites."
   },
   {
-    title: "Rapid Micro-Prototyping",
-    desc: "Envisioning and stress-testing gestures, hardware cutouts, and spring animations on physical screens immediately."
+    title: "Accurate Data First",
+    desc: "Using deterministic formulas and verified inputs instead of hardcoded vanity numbers or fabricated claims."
   },
   {
-    title: "Cooperative Client Loop",
-    desc: "Unlocking direct developmental previews, transparency channels, and rapid feedback integration."
+    title: "Clean Architecture",
+    desc: "Respecting existing frameworks, keeping platform-specific code isolated, and avoiding unnecessary dependencies."
   },
   {
-    title: "Strict Performance Budgets",
-    desc: "Limiting render threads, image assets, and database reads so animations lock to a continuous 60 FPS on mid-range devices."
-  },
-  {
-    title: "EAS Continuous Deployment",
-    desc: "Automating builds so stakeholders can test APK releases remotely inside minutes of pull request approvals."
+    title: "Polished Usability",
+    desc: "Prioritizing legible typography, responsive spacing, clear status colors, and smooth interaction states."
   }
 ];
