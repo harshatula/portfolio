@@ -16,7 +16,7 @@ An interactive portfolio for **Harsha Pranay** showcasing cross-platform mobile 
   - **Attendance Tracker (Attendify)** — Live cross-platform Expo + React Native Web + Firebase app ([Live Web App](https://harshatula.github.io/Attendance-Tracker/) · [Source Code](https://github.com/harshatula/Attendance-Tracker)), paired with an interactive preview using the app's real `Class (×1)` / `Lab (×2)` weighting, safe-bunk, and classes-needed formulas.
   - **ARTS — Advanced Rail Routing And Tracking System** — Private, in-development railway routing and tracking project, paired with a clearly labeled illustrative route and seat-state concept demo.
 - **Skills & Workflow:** Categorized stack explorer with radar visualization (`recharts`) showing relative focus areas across active projects, plus an interactive 8-step development workflow timeline.
-- **Verified Contact Links:** Direct email (`harshapranaytula@gmail.com`) and GitHub (`@harshatula`). Unverified placeholder links and missing resume links are intentionally omitted.
+- **Verified Contact Links:** Direct email (`harshapranaytula@gmail.com`), LinkedIn (`harsha-pranay-tula-785b533b4`), and GitHub (`@harshatula`). Missing resume links are intentionally omitted until a PDF is hosted.
 
 ---
 
@@ -98,4 +98,4 @@ Every push to `main` or `master` (or a manual run via **Actions → Deploy Portf
 ## Notes
 
 - Because `VITE_BASE_PATH` is read dynamically from the repository name, the Pages build works cleanly even if the repository is renamed later.
-- To add a LinkedIn profile or resume later, add the verified URL to `src/components/ContactSection.tsx` (and optionally `src/components/LandingSection.tsx`, or host the PDF under `public/resume.pdf`).
+- To add a downloadable resume later, place the PDF at `public/resume.pdf` and wire the button in `src/components/LandingSection.tsx` and `src/components/ContactSection.tsx`.
