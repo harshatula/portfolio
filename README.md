@@ -1,10 +1,10 @@
 # Harsha Pranay — Portfolio
 
-[![Deploy Portfolio to GitHub Pages](https://github.com/harshatula/potfolio/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/harshatula/potfolio/actions/workflows/deploy-pages.yml)
+[![Deploy Portfolio to GitHub Pages](https://github.com/harshatula/portfolio/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/harshatula/portfolio/actions/workflows/deploy-pages.yml)
 
 An interactive portfolio for **Harsha Pranay** showcasing cross-platform mobile and web projects, technical tooling, design principles, and development workflow, built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS**.
 
-**Live Site:** [https://harshatula.github.io/potfolio/](https://harshatula.github.io/potfolio/)
+**Live Site:** [https://harshatula.github.io/portfolio/](https://harshatula.github.io/portfolio/)
 
 ---
 
@@ -35,7 +35,7 @@ An interactive portfolio for **Harsha Pranay** showcasing cross-platform mobile 
 ## Project Structure
 
 ```text
-potfolio/
+portfolio/
 ├── index.html                  # Document metadata and Google Fonts links
 ├── metadata.json               # App name and description metadata
 ├── src/
@@ -70,8 +70,8 @@ potfolio/
 - **Node.js 20+** and **npm**
 
 ```bash
-git clone https://github.com/harshatula/potfolio.git
-cd potfolio
+git clone https://github.com/harshatula/portfolio.git
+cd portfolio
 npm install
 npm run dev
 ```
