@@ -16,7 +16,7 @@ An interactive portfolio for **Harsha Pranay** showcasing cross-platform mobile 
   - **Attendance Tracker (Attendify)** — Live cross-platform Expo + React Native Web + Firebase app ([Live Web App](https://harshatula.github.io/Attendance-Tracker/) · [Source Code](https://github.com/harshatula/Attendance-Tracker)), paired with an interactive preview using the app's real `Class (×1)` / `Lab (×2)` weighting, safe-bunk, and classes-needed formulas.
   - **ARTS — Advanced Rail Routing And Tracking System** — Private, in-development railway routing and tracking project, paired with a clearly labeled illustrative route and seat-state concept demo.
 - **Skills & Workflow:** Categorized stack explorer with radar visualization (`recharts`) showing relative focus areas across active projects, plus an interactive 8-step development workflow timeline.
-- **Verified Contact Links:** Direct email (`harshapranaytula@gmail.com`), LinkedIn (`harsha-pranay-tula-785b533b4`), and GitHub (`@harshatula`). Missing resume links are intentionally omitted until a PDF is hosted.
+- **Verified Contact Links:** Direct email (`harshapranaytula@gmail.com`), LinkedIn (`harsha-pranay-tula`), and GitHub (`@harshatula`). Missing resume links are intentionally omitted until a PDF is hosted.
 
 ---
 

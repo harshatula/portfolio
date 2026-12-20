@@ -19,7 +19,7 @@ export default function ContactSection({ currentLang }: ContactSectionProps) {
     {
       name: "LinkedIn",
       val: "harsha-pranay-tula",
-      url: "https://www.linkedin.com/in/harsha-pranay-tula-785b533b4/",
+      url: "https://www.linkedin.com/in/harsha-pranay-tula/",
       icon: Linkedin,
       desc: currentLang === "en" ? "Professional profile" : "వృత్తిపరమైన ప్రొఫైల్"
     },
