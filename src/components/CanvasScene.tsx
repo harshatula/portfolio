@@ -83,7 +83,7 @@ class FloatingSpark {
 }
 
 const WAVE_POINTS_COUNT = 52;
-const SECTION_COUNT = 8;
+const SECTION_COUNT = 9;
 
 export default function CanvasScene({
   activeStepIndex,
@@ -261,9 +261,10 @@ export default function CanvasScene({
 
       const { width, height, totalScrollable } = sizeRef.current;
       const stepIdx = activeStepRef.current;
-      const isEmerald = stepIdx === 4;
-      const accentRgb = isEmerald ? "16, 185, 129" : "59, 130, 246";
-      const accentLightRgb = isEmerald ? "52, 211, 153" : "96, 165, 250";
+      const isAlly = stepIdx === 4;
+      const isEmerald = stepIdx === 5;
+      const accentRgb = isAlly ? "6, 182, 212" : isEmerald ? "16, 185, 129" : "59, 130, 246";
+      const accentLightRgb = isAlly ? "34, 211, 238" : isEmerald ? "52, 211, 153" : "96, 165, 250";
 
       // 1. Single cached background blit
       if (bgCanvasRef.current) {
@@ -319,7 +320,7 @@ export default function CanvasScene({
         const sz = s.size * scale * 1.4;
         ctx.fillRect(px, py, sz, sz);
       }
-      ctx.fillStyle = isEmerald ? "rgba(16, 185, 129, 0.38)" : "rgba(59, 130, 246, 0.42)";
+      ctx.fillStyle = isAlly ? "rgba(6, 182, 212, 0.4)" : isEmerald ? "rgba(16, 185, 129, 0.38)" : "rgba(59, 130, 246, 0.42)";
       for (let i = 0; i < stars.current.length; i++) {
         const s = stars.current[i];
         if (!s.isBlue) continue;
@@ -337,7 +338,7 @@ export default function CanvasScene({
       // 3b. Batched floating sparks
       const sparkCos = Math.cos(rotationAngleRef.current * 0.12);
       const sparkSin = Math.sin(rotationAngleRef.current * 0.12);
-      ctx.fillStyle = isEmerald ? "rgba(52, 211, 153, 0.3)" : "rgba(147, 197, 253, 0.3)";
+      ctx.fillStyle = isAlly ? "rgba(34, 211, 238, 0.3)" : isEmerald ? "rgba(52, 211, 153, 0.3)" : "rgba(147, 197, 253, 0.3)";
       for (let i = 0; i < sparks.current.length; i++) {
         const sp = sparks.current[i];
         sp.x += sp.vx * dt;

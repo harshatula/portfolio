@@ -2,8 +2,38 @@ import { Project, SkillNode, CreativeInterest, WorkflowStep } from "./types";
 
 export const PROJECTS: Project[] = [
   {
-    id: "attendance-tracker",
+    id: "ally",
     number: "01",
+    title: "Ally — Voice Assistant Inside Any Phone Call",
+    subtitle: "Team TechForage · Aavishkaar 48-Hour Hackathon (Dec 2026) · Telugu & English",
+    description:
+      "Turns an ordinary phone call into a bilingual, memory-aware voice assistant—no app, no smart speaker, and no internet needed on the caller's side. Recognizes returning callers in SQLite, switches naturally between Telugu and English (including Tenglish), and executes deterministic tools mid-call.",
+    status: "Hackathon Prototype · Public Repo",
+    repoUrl: "https://github.com/harshatula/Ally",
+    highlights: [
+      "Dual-Path Voice Pipeline: Live GSM/VoLTE bridge via Android USB ADB + Bluetooth HFP/SCO 16 kHz to Gemini Live native audio, plus a zero-hardware /phone browser simulator using Groq Whisper STT backup and edge-tts.",
+      "Persistent Caller Memory: SQLite stores caller profiles, transcripts, notes, reminders, and escalation alerts so returning callers are greeted by name across calls.",
+      "4 Audience Modes: Tailored prompts and tools for Daily Home, Elder Care, Agri & Rural, and Small Shop workflows.",
+      "Deterministic Tool Calling & Privacy: Live clock, Open-Meteo weather/geocoding, notes, reminders, AGMARKNET-ready mandi lookup, human escalation alerts, and an optional masked Google Sheets mirror."
+    ],
+    challenges: [
+      "Streaming 16 kHz bidirectional audio cleanly over a Windows Bluetooth HFP/SCO link without adding an extra STT→TTS latency hop.",
+      "Designing safe deterministic tool wrappers and escalation alerts instead of letting the LLM fabricate medical or pesticide dosages.",
+      "Making the entire prototype evaluable without phone hardware via FastAPI, the React dashboard, and the /phone fallback UI."
+    ],
+    technologies: [
+      "Gemini Live",
+      "Python / ADB",
+      "FastAPI",
+      "SQLite",
+      "Open-Meteo",
+      "React & TS"
+    ],
+    accentColor: "rgba(6, 182, 212, 0.65)"
+  },
+  {
+    id: "attendance-tracker",
+    number: "02",
     title: "Attendance Tracker (Attendify)",
     subtitle: "Cross-Platform Student Attendance App · Expo, React Native Web & Firebase",
     description:
@@ -34,7 +64,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "arts",
-    number: "02",
+    number: "03",
     title: "ARTS — Rail Routing & Tracking",
     subtitle: "Advanced Rail Routing And Tracking System · Private Repository",
     description:

@@ -13,7 +13,9 @@ import {
   RefreshCw,
   ExternalLink,
   Github,
-  RotateCcw
+  RotateCcw,
+  PhoneCall,
+  Wrench
 } from "lucide-react";
 
 interface ProjectShowcaseProps {
@@ -29,6 +31,36 @@ interface TechDetail {
 }
 
 const TECH_DETAILS: Record<string, TechDetail> = {
+  "Gemini Live": {
+    role: "Native bidirectional audio streaming in Telugu & English (gemini-3.8-live in v16-g38 and gemini-2.5-flash-native-audio in v15).",
+    scope: "Voice Engine",
+    substack: ["WebSocket Audio", "te-IN / en-IN", "Zero STT→TTS Hop"]
+  },
+  "Python / ADB": {
+    role: "Controls an Android phone over USB ADB and routes 16 kHz Bluetooth HFP/SCO call audio through Windows WDM-KS / PortAudio.",
+    scope: "GSM Bridge",
+    substack: ["adb_auto_call_v16_g38.py", "BT HFP/SCO", "Call Auto-Answer"]
+  },
+  "FastAPI": {
+    role: "Serves REST APIs, health checks, dashboard endpoints, and the zero-hardware /phone browser call simulator.",
+    scope: "Backend API",
+    substack: ["/api/health", "/phone UI", "Tool Orchestrator"]
+  },
+  "SQLite": {
+    role: "Primary persistent database storing caller profiles, transcripts, notes, reminders, and high-priority escalation alerts.",
+    scope: "Call Memory",
+    substack: ["Caller Onboarding", "Notes & Reminders", "Escalation Log"]
+  },
+  "Open-Meteo": {
+    role: "Live weather and India city geocoding tool invoked deterministically mid-call with no API key required.",
+    scope: "Live Tool",
+    substack: ["get_weather", "City Geocoding", "Zero-Key API"]
+  },
+  "React & TS": {
+    role: "Real-time operations dashboard displaying live calls, callers, reminders, notes, escalation alerts, and bridge status.",
+    scope: "Dashboard",
+    substack: ["Vite", "TypeScript", "Live Alerts"]
+  },
   "Expo": {
     role: "Managed toolchain powering dev server, font loading, web export, and EAS mobile build configuration.",
     scope: "App Runtime",
@@ -81,6 +113,58 @@ const SAMPLE_SLOTS = [
   { id: "esba_lab", time: "10:15 AM", subject: "ES/BA LAB", type: "Lab" as const, weight: 2 },
   { id: "wt", time: "01:00 PM", subject: "WT", type: "Class" as const, weight: 1 }
 ];
+
+type AllyModeId = "home" | "elder" | "agri" | "shop";
+
+const ALLY_MODES: Record<
+  AllyModeId,
+  {
+    label: string;
+    callerEn: string;
+    callerTe: string;
+    replyEn: string;
+    replyTe: string;
+    tool: string;
+    note: string;
+  }
+> = {
+  home: {
+    label: "Daily Home",
+    callerEn: "“Remind me at 6 PM to check the terrace water tank.”",
+    callerTe: "“సాయంత్రం 6 గంటలకు ట్యాంక్ చూడమని గుర్తు చెయ్యి.”",
+    replyEn: "“Reminder saved for 6:00 PM today. Anything else?”",
+    replyTe: "“సాయంత్రం 6:00 గంటలకు రిమైండర్ సేవ్ చేశాను.”",
+    tool: "set_reminder",
+    note: "Saved to SQLite reminders"
+  },
+  elder: {
+    label: "Elder Care",
+    callerEn: "“I feel dizzy after taking my tablet—what dose should I take?”",
+    callerTe: "“మాత్ర వేసుకున్నాక తల తిరుగుతోంది, ఎంత డోస్ వేసుకోవాలి?”",
+    replyEn: "“I can’t advise dosage. I’ve flagged an alert for your family caregiver.”",
+    replyTe: "“డోస్ గురించి చెప్పలేను. మీ కుటుంబానికి అలర్ట్ పంపాను.”",
+    tool: "escalate_to_human",
+    note: "High-priority dashboard alert"
+  },
+  agri: {
+    label: "Agri & Rural",
+    callerEn: "“Will it rain today before I irrigate the field?”",
+    callerTe: "“ఈరోజు పొలానికి నీరు పెట్టే ముందు వర్షం పడుతుందా?”",
+    replyEn: "“Checking live Open-Meteo forecast for your saved city before you water.”",
+    replyTe: "“మీ ఊరి కోసం లైవ్ Open-Meteo వాతావరణం చెక్ చేస్తున్నాను.”",
+    tool: "get_weather",
+    note: "Live Open-Meteo lookup"
+  },
+  shop: {
+    label: "Small Shop",
+    callerEn: "“Add 5 bags of sugar to my supplier follow-up list.”",
+    callerTe: "“సప్లయర్ లిస్టులో 5 బస్తాల పంచదార చేర్చు.”",
+    replyEn: "“Logged under your shop notes for tomorrow’s call-back.”",
+    replyTe: "“రేపటి ఫాలో-అప్ కోసం షాప్ నోట్స్‌లో సేవ్ చేశాను.”",
+    tool: "save_note",
+    note: "Persisted for next call"
+  }
+};
 
 const cardEntranceVariants = {
   hidden: { opacity: 0, y: 18 },
@@ -178,6 +262,10 @@ export default function ProjectShowcase({
 
   const [hoveredChallengeIdx, setHoveredChallengeIdx] = useState<number | null>(null);
 
+  // Ally concept preview state
+  const [allyMode, setAllyMode] = useState<AllyModeId>("home");
+  const [allyLang, setAllyLang] = useState<"en" | "te">("en");
+
   // Attendance Tracker (Attendify) interactive preview state
   const [simTarget, setSimTarget] = useState<number>(75);
   const [simMarks, setSimMarks] = useState<Record<string, "attended" | "absent">>({});
@@ -224,10 +312,8 @@ export default function ProjectShowcase({
     const container = document.querySelector(".scroll-container");
     if (container) {
       const vh = container.clientHeight || window.innerHeight || 800;
-      container.scrollTo({
-        top: (activeProjectIndex === 1 ? 4 : 3) * vh,
-        behavior: "smooth"
-      });
+      const targetStep = activeProjectIndex > 0 ? 4 + activeProjectIndex - 1 : 3;
+      container.scrollTo({ top: targetStep * vh, behavior: "smooth" });
     }
   };
 
@@ -235,10 +321,11 @@ export default function ProjectShowcase({
     const container = document.querySelector(".scroll-container");
     if (container) {
       const vh = container.clientHeight || window.innerHeight || 800;
-      container.scrollTo({
-        top: (activeProjectIndex === 0 ? 5 : 6) * vh,
-        behavior: "smooth"
-      });
+      const targetStep =
+        activeProjectIndex < PROJECTS.length - 1
+          ? 4 + activeProjectIndex + 1
+          : 4 + PROJECTS.length;
+      container.scrollTo({ top: targetStep * vh, behavior: "smooth" });
     }
   };
 
@@ -271,18 +358,22 @@ export default function ProjectShowcase({
     }
   };
 
+  const isAlly = currentProject.id === "ally";
   const isAttendance = currentProject.id === "attendance-tracker";
+  const activeAlly = ALLY_MODES[allyMode];
 
   return (
     <section
-      id={activeProjectIndex === 0 ? "projects-showcase-1" : "projects-showcase-2"}
+      id={`projects-showcase-${activeProjectIndex + 1}`}
       className="relative w-full shrink-0 py-4 sm:py-6 pb-10 px-6 max-w-7xl mx-auto select-none"
     >
       {/* Dynamic subtle ambient glow matched to project accent */}
       <div
         className="absolute right-0 top-1/4 w-[480px] h-[480px] rounded-full pointer-events-none -z-10"
         style={{
-          background: isAttendance
+          background: isAlly
+            ? "radial-gradient(circle, rgba(6,182,212,0.11) 0%, transparent 70%)"
+            : isAttendance
             ? "radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%)"
             : "radial-gradient(circle, rgba(37,99,235,0.10) 0%, transparent 70%)"
         }}
@@ -348,7 +439,9 @@ export default function ProjectShowcase({
                 {currentProject.status && (
                   <span
                     className={`text-[8.5px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                      currentProject.liveUrl
+                      isAlly
+                        ? "border-cyan-500/35 bg-cyan-500/10 text-cyan-300"
+                        : currentProject.liveUrl
                         ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                         : "border-white/15 bg-white/5 text-neutral-300"
                     }`}
@@ -422,7 +515,7 @@ export default function ProjectShowcase({
                   <div key={idx} className="flex gap-2 items-start">
                     <div
                       className={`p-0.5 bg-white/5 border border-white/10 mt-0.5 shrink-0 ${
-                        isAttendance ? "text-emerald-400" : "text-blue-400"
+                        isAlly ? "text-cyan-400" : isAttendance ? "text-emerald-400" : "text-blue-400"
                       }`}
                     >
                       <Check className="w-2.5 h-2.5" />
@@ -498,7 +591,114 @@ export default function ProjectShowcase({
               </div>
 
               <div className="flex-1 min-h-0 w-full flex flex-col justify-between pt-7 pb-2 relative z-10 overflow-y-auto thin-scrollbar pr-0.5">
-                {isAttendance ? (
+                {isAlly ? (
+                  /* PROJECT 01: ALLY CALL & TOOL-CALLING DEMO */
+                  <div className="flex-1 flex flex-col justify-between h-full space-y-2.5 mt-1">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                      <div>
+                        <span className="text-[10px] font-mono font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                          <PhoneCall className="w-3 h-3 text-cyan-400" />
+                          <span>ALLY</span>
+                        </span>
+                        <span className="text-[7px] font-mono text-neutral-500 uppercase tracking-widest">
+                          Mock call preview
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setAllyLang((l) => (l === "en" ? "te" : "en"))}
+                        className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 font-mono text-[8px] cursor-pointer hover:bg-cyan-500/25"
+                      >
+                        {allyLang === "en" ? "EN → తె" : "తె → EN"}
+                      </button>
+                    </div>
+
+                    {/* Active Call Banner */}
+                    <div className="p-2.5 rounded-xl border border-cyan-500/25 bg-[#040404]/95 flex items-center justify-between">
+                      <div className="text-left">
+                        <span className="text-[7px] font-mono uppercase tracking-widest text-cyan-400 block">
+                          GSM / /PHONE BRIDGE
+                        </span>
+                        <span className="text-[9.5px] font-mono text-white font-semibold">
+                          {allyLang === "en" ? "Telugu & English · Active" : "తెలుగు & ఇంగ్లీష్ · కాల్"}
+                        </span>
+                      </div>
+                      <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+                    </div>
+
+                    {/* 4 Real Modes */}
+                    <div className="space-y-1.5 text-left">
+                      <span className="text-[7px] font-mono uppercase text-neutral-500 tracking-wider block">
+                        MODES (backend/app/modes.py)
+                      </span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {(Object.keys(ALLY_MODES) as AllyModeId[]).map((modeKey) => {
+                          const active = allyMode === modeKey;
+                          return (
+                            <button
+                              key={modeKey}
+                              type="button"
+                              onClick={() => setAllyMode(modeKey)}
+                              className={`px-2 py-1.5 rounded-lg border font-mono text-[8px] cursor-pointer transition-colors text-left ${
+                                active
+                                  ? "bg-cyan-500/20 border-cyan-400/60 text-cyan-200 font-semibold"
+                                  : "bg-white/[0.03] border-white/10 text-neutral-400 hover:text-white"
+                              }`}
+                            >
+                              {ALLY_MODES[modeKey].label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Transcript Snippet */}
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={`${allyMode}-${allyLang}`}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                        className="space-y-2 text-left flex-1 flex flex-col justify-center"
+                      >
+                        <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1">
+                          <span className="text-[7px] font-mono uppercase tracking-widest text-neutral-500 block">
+                            CALLER
+                          </span>
+                          <p className={`text-[9.5px] text-neutral-200 leading-snug ${allyLang === "te" ? "font-sans" : "font-sans font-light"}`}>
+                            {allyLang === "en" ? activeAlly.callerEn : activeAlly.callerTe}
+                          </p>
+                        </div>
+
+                        <div className="p-2.5 rounded-xl bg-cyan-950/25 border border-cyan-500/30 space-y-1">
+                          <span className="text-[7px] font-mono uppercase tracking-widest text-cyan-400 block">
+                            ALLY
+                          </span>
+                          <p className={`text-[9.5px] text-cyan-50 leading-snug ${allyLang === "te" ? "font-sans" : "font-sans font-light"}`}>
+                            {allyLang === "en" ? activeAlly.replyEn : activeAlly.replyTe}
+                          </p>
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
+
+                    {/* Deterministic tool call chip */}
+                    <div className="p-2 rounded-xl border border-white/10 bg-[#040404]/95 text-left space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-[8px] font-mono text-cyan-300">
+                          <Wrench className="w-2.5 h-2.5" />
+                          {activeAlly.tool}()
+                        </span>
+                        <span className="text-[6.5px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">
+                          DEMO
+                        </span>
+                      </div>
+                      <span className="text-[7.5px] font-mono text-neutral-500 block">
+                        {activeAlly.note}
+                      </span>
+                    </div>
+                  </div>
+                ) : isAttendance ? (
                   /* PROJECT 01: REAL ATTENDIFY LOGIC PREVIEW */
                   <div className="flex-1 flex flex-col justify-between h-full space-y-2 mt-1">
                     <div className="flex items-center justify-between border-b border-white/10 pb-2">

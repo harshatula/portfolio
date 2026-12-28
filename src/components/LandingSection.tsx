@@ -16,8 +16,8 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
       skills: 2,
       interests: 3,
       projects: 4,
-      workflow: 6,
-      contact: 7
+      workflow: 7,
+      contact: 8
     };
     const container = document.querySelector(".scroll-container");
     if (container) {

@@ -10,8 +10,10 @@ import ContactSection from "./components/ContactSection";
 import CanvasScene from "./components/CanvasScene";
 import CustomCursor from "./components/CustomCursor";
 import { Copyright } from "lucide-react";
+import { PROJECTS } from "./data";
 
 interface HelicalSectionProps {
+  key?: string;
   children: React.ReactNode;
   id: string;
   index: number;
@@ -256,7 +258,7 @@ export default function App() {
       if (!container) return;
       e.preventDefault();
       const vh = vhRef.current || container.clientHeight || window.innerHeight || 800;
-      const nextStep = Math.max(0, Math.min(7, activeStepRef.current + delta));
+      const nextStep = Math.max(0, Math.min(5 + PROJECTS.length, activeStepRef.current + delta));
       container.scrollTo({ top: nextStep * vh, behavior: "smooth" });
     };
 
@@ -326,22 +328,30 @@ export default function App() {
   };
 
   useEffect(() => {
-    const sectionIds = ["landing", "about", "skills", "interests", "projects", "projects", "workflow", "contact"];
+    const sectionIds = [
+      "landing",
+      "about",
+      "skills",
+      "interests",
+      ...PROJECTS.map(() => "projects"),
+      "workflow",
+      "contact"
+    ];
     const id = sectionIds[activeStepIndex] ?? "landing";
     setActiveSection(id === "landing" ? "" : id);
-    if (activeStepIndex === 4) {
-      setActiveProjectIndex(0);
-    } else if (activeStepIndex === 5) {
-      setActiveProjectIndex(1);
+    if (activeStepIndex >= 4 && activeStepIndex < 4 + PROJECTS.length) {
+      setActiveProjectIndex(activeStepIndex - 4);
     }
   }, [activeStepIndex]);
 
+  const workflowStepIndex = 4 + PROJECTS.length;
+  const contactStepIndex = 5 + PROJECTS.length;
   const helicalSteps = [
     { titleEn: "About", titleTe: "గురించి", id: "about", index: 1 },
     { titleEn: "Skills", titleTe: "నైపుణ్యాలు", id: "skills", index: 2 },
     { titleEn: "Interests", titleTe: "ఆసక్తులు", id: "interests", index: 3 },
     { titleEn: "Projects", titleTe: "ప్రాజెక్ట్‌లు", id: "projects", index: 4 },
-    { titleEn: "Workflow", titleTe: "వర్క్‌ఫ్లో", id: "workflow", index: 6 },
+    { titleEn: "Workflow", titleTe: "వర్క్‌ఫ్లో", id: "workflow", index: workflowStepIndex },
   ];
 
   return (
@@ -384,7 +394,9 @@ export default function App() {
         {helicalSteps.map((step) => {
           const isActive =
             activeStepIndex === step.index ||
-            (step.id === "projects" && (activeStepIndex === 4 || activeStepIndex === 5));
+            (step.id === "projects" &&
+              activeStepIndex >= 4 &&
+              activeStepIndex < 4 + PROJECTS.length);
 
           return (
             <button
@@ -440,27 +452,26 @@ export default function App() {
           <InterestsSection currentLang={currentLang} />
         </HelicalSection>
 
-        <HelicalSection id="projects" index={4} registerRefs={registerRefs}>
-          <ProjectShowcase
-            currentLang={currentLang}
-            activeProjectIndex={0}
-            setActiveProjectIndex={setActiveProjectIndex}
-          />
-        </HelicalSection>
+        {PROJECTS.map((project, idx) => (
+          <HelicalSection
+            key={project.id}
+            id={idx === 0 ? "projects" : `projects-${idx + 1}`}
+            index={4 + idx}
+            registerRefs={registerRefs}
+          >
+            <ProjectShowcase
+              currentLang={currentLang}
+              activeProjectIndex={idx}
+              setActiveProjectIndex={setActiveProjectIndex}
+            />
+          </HelicalSection>
+        ))}
 
-        <HelicalSection id="projects-2" index={5} registerRefs={registerRefs}>
-          <ProjectShowcase
-            currentLang={currentLang}
-            activeProjectIndex={1}
-            setActiveProjectIndex={setActiveProjectIndex}
-          />
-        </HelicalSection>
-
-        <HelicalSection id="workflow" index={6} registerRefs={registerRefs}>
+        <HelicalSection id="workflow" index={workflowStepIndex} registerRefs={registerRefs}>
           <WorkflowSection currentLang={currentLang} />
         </HelicalSection>
 
-        <HelicalSection id="contact" index={7} registerRefs={registerRefs}>
+        <HelicalSection id="contact" index={contactStepIndex} registerRefs={registerRefs}>
           <ContactSection currentLang={currentLang} />
         </HelicalSection>
 
