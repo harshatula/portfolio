@@ -167,15 +167,8 @@ const ALLY_MODES: Record<
 };
 
 const cardEntranceVariants = {
-  hidden: { opacity: 0, y: 18 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.16, 1, 0.3, 1] as const
-    }
-  }
+  hidden: { opacity: 1, y: 0 },
+  visible: { opacity: 1, y: 0 }
 };
 
 function InteractiveTechCard({ tech, color }: { tech: string; color: string; key?: string }) {
@@ -330,32 +323,18 @@ export default function ProjectShowcase({
   };
 
   const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.08, delayChildren: 0.1 }
-    }
+    hidden: { opacity: 1 },
+    visible: { opacity: 1 }
   };
 
   const infoItemVariants = {
-    hidden: { opacity: 0, x: -16, y: 10 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }
-    }
+    hidden: { opacity: 1, x: 0, y: 0 },
+    visible: { opacity: 1, x: 0, y: 0 }
   };
 
   const deviceVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 30, rotateX: 6 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      rotateX: 0,
-      transition: { duration: 0.95, ease: [0.16, 1, 0.3, 1] as const, delay: 0.2 }
-    }
+    hidden: { opacity: 1, scale: 1, y: 0, rotateX: 0 },
+    visible: { opacity: 1, scale: 1, y: 0, rotateX: 0 }
   };
 
   const isAlly = currentProject.id === "ally";
@@ -420,14 +399,8 @@ export default function ProjectShowcase({
         )}
       </div>
 
-      {/* Project content split row */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
-      >
+      {/* Project content split row (no motion whileInView scroll observer) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left column */}
         <div data-depth="0.35" className="lg:col-span-7 space-y-5">
           <div className="space-y-4">
@@ -576,10 +549,7 @@ export default function ProjectShowcase({
         </div>
 
         {/* Right column: Interactive device preview */}
-        <motion.div
-          variants={deviceVariants}
-          className="lg:col-span-5 flex justify-center w-full"
-        >
+        <div className="lg:col-span-5 flex justify-center w-full">
           <div data-depth="1.25" data-tilt="true" className="will-change-transform w-full flex justify-center">
             <div className="p-[1px] bg-gradient-to-br from-white/25 via-transparent to-transparent rounded-[44px] w-full max-w-[330px]">
             <div className="w-full max-w-[330px] max-h-[550px] aspect-[9/18] relative rounded-[42px] border border-neutral-800 bg-[#070708] shadow-2xl p-3.5 flex flex-col justify-between overflow-hidden">
@@ -1090,8 +1060,8 @@ export default function ProjectShowcase({
             </div>
           </div>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </section>
   );
 }

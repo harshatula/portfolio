@@ -33,14 +33,14 @@ function HelicalSection({ children, id, index, registerRefs }: HelicalSectionPro
     <div
       ref={outerRef}
       id={id}
-      className="w-full h-screen min-h-screen overflow-hidden flex items-center justify-center snap-start relative pt-16 pb-14"
-      style={{ contain: "layout style" }}
+      className="w-full h-screen min-h-screen overflow-hidden flex items-center justify-center relative pt-16 pb-14"
+      style={{ contain: "layout style paint" }}
     >
       <div
         ref={innerRef}
         id={`scroll-inner-${id}`}
         className="w-full max-h-full overflow-y-auto overflow-x-hidden thin-scrollbar flex flex-col items-center justify-start select-text py-2 sm:py-3 px-4 sm:px-6 xl:pl-32 xl:pr-10 pb-10"
-        style={{ willChange: "transform, opacity" }}
+        style={{ willChange: "transform, opacity", transform: "translate3d(0,0,0)" }}
       >
         <div className="w-full shrink-0 flex flex-col items-center">
           {children}
@@ -100,17 +100,23 @@ export default function App() {
 
   const sectionOuterRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sectionInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const depthNodesRefs = useRef<{ el: HTMLElement; depth: number; tilt: boolean }[][]>([]);
+  const depthNodesRefs = useRef<{ el: HTMLElement; depth: number; tilt: boolean; lastT: string }[][]>([]);
+  const lastInnerTransformRef = useRef<string[]>([]);
+  const lastInnerOpacityRef = useRef<string[]>([]);
+  const scrollRafPendingRef = useRef(false);
 
   const registerRefs = React.useCallback(
     (index: number, outer: HTMLDivElement | null, inner: HTMLDivElement | null) => {
       sectionOuterRefs.current[index] = outer;
       sectionInnerRefs.current[index] = inner;
+      lastInnerTransformRef.current[index] = "";
+      lastInnerOpacityRef.current[index] = "";
       if (inner) {
         depthNodesRefs.current[index] = Array.from(inner.querySelectorAll<HTMLElement>("[data-depth]")).map((el) => ({
           el,
           depth: parseFloat(el.dataset.depth || "0"),
           tilt: el.dataset.tilt === "true",
+          lastT: "",
         }));
       } else {
         depthNodesRefs.current[index] = [];
@@ -119,79 +125,66 @@ export default function App() {
     []
   );
 
-  // Apply 1:1 cylindrical 3D depth-mapped turns directly from live scrollTop (zero double-easing lag)
+  // Smooth compositor-only depth & parallax (never destroys GPU layers, skips unchanged style writes)
   const applySectionTransforms = React.useCallback((scrollPos: number) => {
     const vh = vhRef.current || 800;
-    const activeIdx = Math.round(scrollPos / vh);
     const cam = cameraRef.current;
     const reduce = reducedMotionRef.current;
-    const cylinderRadius = Math.max(760, vh * 0.95);
 
     for (let i = 0; i < sectionInnerRefs.current.length; i++) {
       const inner = sectionInnerRefs.current[i];
-      const outer = sectionOuterRefs.current[i];
-      if (!inner || !outer) continue;
+      if (!inner) continue;
 
       const progress = (scrollPos - i * vh) / vh;
       const absProgress = Math.abs(progress);
 
-      if (absProgress > 1.08) {
-        if (inner.style.opacity !== "0") inner.style.opacity = "0";
-        if (inner.style.visibility !== "hidden") inner.style.visibility = "hidden";
-        if (outer.style.pointerEvents !== "none") outer.style.pointerEvents = "none";
+      if (absProgress > 1.15) {
+        if (lastInnerOpacityRef.current[i] !== "0") {
+          inner.style.opacity = "0";
+          lastInnerOpacityRef.current[i] = "0";
+        }
         continue;
       }
 
-      if (inner.style.visibility !== "visible") inner.style.visibility = "visible";
+      let tStr: string;
+      let oStr: string;
 
       if (reduce) {
-        const opacity = Math.max(0, 1 - absProgress * 1.1);
-        inner.style.transform = absProgress < 0.002 ? "none" : `translate3d(0, ${(-progress * 32).toFixed(1)}px, 0)`;
-        inner.style.opacity = opacity.toFixed(3);
-        outer.style.pointerEvents = activeIdx === i || absProgress < 0.7 ? "auto" : "none";
-        continue;
-      }
-
-      const isIdleAtCenter =
-        absProgress < 0.0015 && Math.abs(cam.x) < 0.003 && Math.abs(cam.y) < 0.003;
-
-      if (isIdleAtCenter) {
-        inner.style.transform = "none";
-        inner.style.opacity = "1";
+        tStr = `translate3d(0px,${(-progress * 24).toFixed(1)}px,0px)`;
+        oStr = Math.max(0, 1 - absProgress * 1.1).toFixed(2);
       } else {
-        const arcAngle = progress * 0.68;
-        const cylX = Math.sin(arcAngle) * cylinderRadius * -0.18;
-        const cylZ = -(1 - Math.cos(arcAngle)) * cylinderRadius * 0.66;
-        const cylY = progress * -84;
-        const rotY = -arcAngle * (180 / Math.PI) * 0.58 + (absProgress < 0.45 ? cam.x * 1.25 : 0);
-        const rotX = -progress * 3.8 + (absProgress < 0.45 ? -cam.y * 0.95 : 0);
-        const scale = 1 - Math.min(0.14, absProgress * 0.14);
-        const opacity = Math.max(0, 1 - Math.pow(absProgress, 1.35) * 1.05);
-
-        inner.style.transform = `perspective(1600px) translate3d(${cylX.toFixed(1)}px, ${cylY.toFixed(1)}px, ${cylZ.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-        inner.style.opacity = opacity.toFixed(3);
+        // GPU-composited cylindrical slide + depth scale (avoids software rotateY rasterization on overflow-y:auto)
+        const tx = Math.sin(progress * 0.85) * -90;
+        const ty = progress * -56;
+        const scale = 1 - Math.min(0.1, absProgress * 0.1);
+        tStr = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0px) scale(${scale.toFixed(3)})`;
+        oStr = Math.max(0, 1 - Math.pow(absProgress, 1.35) * 1.05).toFixed(2);
       }
 
-      outer.style.pointerEvents = activeIdx === i || absProgress < 0.7 ? "auto" : "none";
+      if (lastInnerTransformRef.current[i] !== tStr) {
+        inner.style.transform = tStr;
+        lastInnerTransformRef.current[i] = tStr;
+      }
+      if (lastInnerOpacityRef.current[i] !== oStr) {
+        inner.style.opacity = oStr;
+        lastInnerOpacityRef.current[i] = oStr;
+      }
 
-      // Update depth-mapped layers only for the visible/transitioning sections
-      const nodes = depthNodesRefs.current[i];
-      if (nodes && nodes.length) {
-        for (let n = 0; n < nodes.length; n++) {
-          const { el, depth, tilt } = nodes[n];
-          if (isIdleAtCenter) {
-            el.style.transform = "none";
-            continue;
-          }
-          const px = (-cam.x * 12 - progress * 46) * depth;
-          const py = (-cam.y * 8 - progress * 14) * depth;
-          const pz = depth * 14 * (1 - Math.min(1, absProgress));
-          if (tilt) {
-            const tiltY = cam.x * 4.8 - progress * 8;
-            const tiltX = -cam.y * 3.6;
-            el.style.transform = `perspective(1200px) translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, ${pz.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`;
-          } else {
-            el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, ${pz.toFixed(1)}px)`;
+      // Only apply per-layer depth parallax to the active section & immediate neighbor
+      if (absProgress < 0.95 && !reduce) {
+        const nodes = depthNodesRefs.current[i];
+        if (nodes && nodes.length) {
+          for (let n = 0; n < nodes.length; n++) {
+            const node = nodes[n];
+            const px = (-cam.x * 12 - progress * 34) * node.depth;
+            const py = (-cam.y * 8 - progress * 10) * node.depth;
+            const nt = node.tilt
+              ? `perspective(1100px) translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0px) rotateY(${(cam.x * 4.5 - progress * 6).toFixed(1)}deg) rotateX(${(-cam.y * 3.5).toFixed(1)}deg)`
+              : `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0px)`;
+            if (node.lastT !== nt) {
+              node.el.style.transform = nt;
+              node.lastT = nt;
+            }
           }
         }
       }
@@ -266,7 +259,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Lightweight pointer-orbit rAF loop (scroll transforms already fire 1:1 on native scroll event)
+  // Single lightweight pointer-orbit rAF loop
   useEffect(() => {
     let animId = 0;
     let lastTime = performance.now();
@@ -280,7 +273,6 @@ export default function App() {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      // Decay scroll velocity smoothly
       scrollVelocityRef.current *= Math.exp(-8 * dt);
 
       const cam = cameraRef.current;
@@ -289,15 +281,11 @@ export default function App() {
       const dCamX = pTarget.x - cam.x;
       const dCamY = pTarget.y - cam.y;
 
-      if (Math.abs(dCamX) > 0.001 || Math.abs(dCamY) > 0.001) {
+      if (Math.abs(dCamX) > 0.004 || Math.abs(dCamY) > 0.004) {
         cam.x += dCamX * camLerp;
         cam.y += dCamY * camLerp;
         cam.yaw = cam.x * 0.08;
         cam.pitch = cam.y * 0.05;
-        applySectionTransforms(scrollYRef.current);
-      } else if (cam.x !== pTarget.x || cam.y !== pTarget.y) {
-        cam.x = pTarget.x;
-        cam.y = pTarget.y;
         applySectionTransforms(scrollYRef.current);
       }
     };
@@ -316,8 +304,14 @@ export default function App() {
     lastScrollTimeRef.current = now;
     scrollYRef.current = scrollPosition;
 
-    // Immediate 1:1 transform update — locked directly to wheel/trackpad/120Hz compositor
-    applySectionTransforms(scrollPosition);
+    // Coalesce multiple scroll events per display refresh into a single rAF transform write
+    if (!scrollRafPendingRef.current) {
+      scrollRafPendingRef.current = true;
+      requestAnimationFrame(() => {
+        scrollRafPendingRef.current = false;
+        applySectionTransforms(scrollYRef.current);
+      });
+    }
 
     const vh = vhRef.current || 800;
     const currentStep = Math.round(scrollPosition / vh);
@@ -358,20 +352,19 @@ export default function App() {
     <div className="relative w-screen h-screen overflow-hidden bg-[#040404] text-[#E0E0E0] selection:bg-blue-500/20 selection:text-blue-300">
       <CustomCursor />
 
-      {/* Background atmosphere using zero-cost radial gradients (no full-screen blur filters) */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <div
-          className="absolute top-[-15%] left-[-12%] w-[60%] h-[55%] rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(30,58,138,0.16) 0%, transparent 65%)" }}
-        />
-        <div
-          className="absolute bottom-[10%] right-[-12%] w-[65%] h-[60%] rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 65%)" }}
-        />
+      {/* Zero-cost CSS background (radial glow + subtle grid drawn once by GPU, NOT blitted via Canvas!) */}
+      <div
+        className="absolute inset-0 overflow-hidden pointer-events-none z-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 20% 15%, rgba(30,58,138,0.18) 0%, transparent 50%), radial-gradient(circle at 82% 72%, rgba(59,130,246,0.10) 0%, transparent 52%), linear-gradient(to right, rgba(40,50,90,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(40,50,90,0.05) 1px, transparent 1px)",
+          backgroundSize: "100% 100%, 100% 100%, 48px 48px, 48px 48px",
+        }}
+      >
         <div className="absolute left-1/2 top-0 w-px h-full bg-gradient-to-b from-transparent via-blue-500/15 to-transparent" />
       </div>
 
-      {/* Fixed 3D Projection & Wave canvas backdrop */}
+      {/* Lightweight transparent Canvas overlay */}
       <div className="fixed inset-0 w-full h-full z-0 pointer-events-none">
         <CanvasScene
           activeStepIndex={activeStepIndex}
@@ -426,11 +419,11 @@ export default function App() {
         })}
       </div>
 
-      {/* Master snap scrolling container (no preserve-3d flattening trap) */}
+      {/* Smooth native compositor scroll container (CSS scroll-snap removed after CDP proved 1s stalls) */}
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="scroll-container w-full h-full overflow-y-auto snap-y snap-mandatory relative z-10 select-none pb-0"
+        className="scroll-container w-full h-full overflow-y-auto relative z-10 select-none pb-0"
       >
         <HelicalSection id="landing" index={0} registerRefs={registerRefs}>
           <LandingSection currentLang={currentLang} />
@@ -475,7 +468,7 @@ export default function App() {
           <ContactSection currentLang={currentLang} />
         </HelicalSection>
 
-        <footer className="w-full border-t border-white/[0.04] bg-[#020202]/95 py-12 px-6 text-center text-xs text-neutral-500 font-mono snap-start select-text">
+        <footer className="w-full border-t border-white/[0.04] bg-[#020202]/95 py-12 px-6 text-center text-xs text-neutral-500 font-mono select-text">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <Copyright className="w-4 h-4 text-blue-500/50" />

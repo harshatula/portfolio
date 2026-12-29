@@ -1,4 +1,4 @@
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "recharts";
 
 interface SkillRadarChartProps {
   data: { subject: string; value: number }[];
@@ -6,27 +6,34 @@ interface SkillRadarChartProps {
 
 export default function SkillRadarChart({ data }: SkillRadarChartProps) {
   return (
-    <ResponsiveContainer width="100%" height="100%">
-      <RadarChart cx="50%" cy="50%" outerRadius="56%" margin={{ top: 10, right: 26, bottom: 10, left: 26 }} data={data}>
-        <PolarGrid stroke="rgba(255, 255, 255, 0.08)" gridType="polygon" />
-        <PolarAngleAxis
-          dataKey="subject"
-          tick={{ fill: "#a3a3a3", fontSize: 8, fontFamily: "JetBrains Mono, monospace" }}
-        />
-        <PolarRadiusAxis
-          angle={30}
-          domain={[0, 100]}
-          tick={false}
-          axisLine={false}
-        />
-        <Radar
-          name="Expertise"
-          dataKey="value"
-          stroke="#3b82f6"
-          fill="#3b82f6"
-          fillOpacity={0.16}
-        />
-      </RadarChart>
-    </ResponsiveContainer>
+    <RadarChart
+      width={256}
+      height={208}
+      cx={128}
+      cy={104}
+      outerRadius={60}
+      margin={{ top: 8, right: 24, bottom: 8, left: 24 }}
+      data={data}
+    >
+      <PolarGrid stroke="rgba(255, 255, 255, 0.08)" gridType="polygon" />
+      <PolarAngleAxis
+        dataKey="subject"
+        tick={{ fill: "#a3a3a3", fontSize: 8.5, fontFamily: "JetBrains Mono, monospace" }}
+      />
+      <PolarRadiusAxis
+        angle={30}
+        domain={[0, 100]}
+        tick={false}
+        axisLine={false}
+      />
+      <Radar
+        name="Expertise"
+        dataKey="value"
+        stroke="#3b82f6"
+        fill="#3b82f6"
+        fillOpacity={0.16}
+        isAnimationActive={false}
+      />
+    </RadarChart>
   );
 }
