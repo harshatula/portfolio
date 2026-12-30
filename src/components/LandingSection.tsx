@@ -4,9 +4,10 @@ import { Smartphone, Briefcase, Github, Mail } from "lucide-react";
 
 interface LandingSectionProps {
   currentLang: "en" | "te";
+  onNavigate?: (index: number) => void;
 }
 
-export default function LandingSection({ currentLang }: LandingSectionProps) {
+export default function LandingSection({ currentLang, onNavigate }: LandingSectionProps) {
   const t = LOCALIZATION[currentLang];
 
   const handleScrollTo = (id: string) => {
@@ -19,10 +20,14 @@ export default function LandingSection({ currentLang }: LandingSectionProps) {
       workflow: 7,
       contact: 8
     };
+    const targetIndex = stepIndices[id] ?? 0;
+    if (onNavigate) {
+      onNavigate(targetIndex);
+      return;
+    }
     const container = document.querySelector(".scroll-container");
     if (container) {
       const vh = container.clientHeight || window.innerHeight || 800;
-      const targetIndex = stepIndices[id] ?? 0;
       container.scrollTo({ top: targetIndex * vh, behavior: "smooth" });
     } else {
       const el = document.getElementById(id);

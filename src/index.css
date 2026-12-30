@@ -112,6 +112,13 @@ html, body {
 }
 
 /* Thin custom scrollbar for inner sections */
+@media (pointer: fine) {
+  .inner-scroll-container,
+  [data-nested-scroll="true"] {
+    overscroll-behavior-y: contain;
+  }
+}
+
 .thin-scrollbar::-webkit-scrollbar {
   width: 5px;
 }

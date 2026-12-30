@@ -22,6 +22,7 @@ interface ProjectShowcaseProps {
   currentLang: "en" | "te";
   activeProjectIndex: number;
   setActiveProjectIndex: (index: number) => void;
+  onNavigate?: (index: number) => void;
 }
 
 interface TechDetail {
@@ -248,7 +249,8 @@ function InteractiveTechCard({ tech, color }: { tech: string; color: string; key
 
 export default function ProjectShowcase({
   currentLang,
-  activeProjectIndex
+  activeProjectIndex,
+  onNavigate
 }: ProjectShowcaseProps) {
   const t = LOCALIZATION[currentLang];
   const currentProject = PROJECTS[activeProjectIndex];
@@ -302,22 +304,30 @@ export default function ProjectShowcase({
   const [ticketData, setTicketData] = useState<{ txnId: string } | null>(null);
 
   const prevProject = () => {
+    const targetStep = activeProjectIndex > 0 ? 4 + activeProjectIndex - 1 : 3;
+    if (onNavigate) {
+      onNavigate(targetStep);
+      return;
+    }
     const container = document.querySelector(".scroll-container");
     if (container) {
       const vh = container.clientHeight || window.innerHeight || 800;
-      const targetStep = activeProjectIndex > 0 ? 4 + activeProjectIndex - 1 : 3;
       container.scrollTo({ top: targetStep * vh, behavior: "smooth" });
     }
   };
 
   const nextProject = () => {
+    const targetStep =
+      activeProjectIndex < PROJECTS.length - 1
+        ? 4 + activeProjectIndex + 1
+        : 4 + PROJECTS.length;
+    if (onNavigate) {
+      onNavigate(targetStep);
+      return;
+    }
     const container = document.querySelector(".scroll-container");
     if (container) {
       const vh = container.clientHeight || window.innerHeight || 800;
-      const targetStep =
-        activeProjectIndex < PROJECTS.length - 1
-          ? 4 + activeProjectIndex + 1
-          : 4 + PROJECTS.length;
       container.scrollTo({ top: targetStep * vh, behavior: "smooth" });
     }
   };
@@ -560,7 +570,10 @@ export default function ProjectShowcase({
                 <span>100%</span>
               </div>
 
-              <div className="flex-1 min-h-0 w-full flex flex-col justify-between pt-7 pb-2 relative z-10 overflow-y-auto thin-scrollbar pr-0.5">
+              <div
+                data-nested-scroll="true"
+                className="flex-1 min-h-0 w-full flex flex-col justify-between pt-7 pb-2 relative z-10 overflow-y-auto thin-scrollbar pr-0.5"
+              >
                 {isAlly ? (
                   /* PROJECT 01: ALLY CALL & TOOL-CALLING DEMO */
                   <div className="flex-1 flex flex-col justify-between h-full space-y-2.5 mt-1">

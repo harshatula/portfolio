@@ -7,9 +7,10 @@ interface NavigationProps {
   currentLang: "en" | "te";
   setCurrentLang: (lang: "en" | "te") => void;
   activeSection: string;
+  onNavigate?: (index: number) => void;
 }
 
-export default function Navigation({ currentLang, setCurrentLang, activeSection }: NavigationProps) {
+export default function Navigation({ currentLang, setCurrentLang, activeSection, onNavigate }: NavigationProps) {
   const t = LOCALIZATION[currentLang];
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -32,10 +33,14 @@ export default function Navigation({ currentLang, setCurrentLang, activeSection 
       workflow: 7,
       contact: 8
     };
+    const targetIndex = stepIndices[id] ?? 0;
+    if (onNavigate) {
+      onNavigate(targetIndex);
+      return;
+    }
     const container = document.querySelector(".scroll-container");
     if (container) {
       const vh = container.clientHeight || window.innerHeight || 800;
-      const targetIndex = stepIndices[id] ?? 0;
       container.scrollTo({ top: targetIndex * vh, behavior: "smooth" });
     } else {
       const el = document.getElementById(id);
